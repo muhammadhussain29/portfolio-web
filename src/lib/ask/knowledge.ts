@@ -5,15 +5,18 @@ import { PROJECTS } from "@/data/projects";
 import { SERVICES, SERVICES_PRICING } from "@/data/services";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import { AVAILABILITY } from "@/data/availability";
+import { getAllPosts } from "@/lib/blog/posts";
 import type { KnowledgeBase } from "./types";
 
 /**
  * Builds the assistant's knowledge from the same data files the rest of the
  * site renders, so answers can never drift from the pages. Runs on the
- * server: only this digest (no case-study bodies) reaches the browser.
+ * server and is fetched by the browser when the chat is first opened.
  * The phone number is not part of any data file and never enters here.
  */
-export function buildKnowledgeBase(): KnowledgeBase {
+export async function buildKnowledgeBase(): Promise<KnowledgeBase> {
+  const posts = await getAllPosts();
+
   return {
     profile: {
       name: PROFILE.name,
@@ -51,6 +54,14 @@ export function buildKnowledgeBase(): KnowledgeBase {
       technologies: [...new Set([...project.technologies, ...project.stack])],
       tags: project.tags,
       links: project.links.map((link) => ({ label: link.label, href: link.href })),
+      problem: project.caseStudy.problem,
+      features: project.caseStudy.features,
+      details: [
+        ...project.caseStudy.implementation,
+        ...project.caseStudy.contributions,
+        ...project.caseStudy.architecture,
+        ...project.caseStudy.achievements,
+      ],
     })),
     experience: EXPERIENCE.map((item) => ({
       company: item.company,
@@ -84,6 +95,13 @@ export function buildKnowledgeBase(): KnowledgeBase {
       title: service.shortTitle,
       summary: service.summary,
       technologies: service.technologies,
+    })),
+    posts: posts.map((post) => ({
+      slug: post.slug,
+      title: post.title,
+      description: post.description,
+      category: post.category,
+      tags: post.tags,
     })),
   };
 }

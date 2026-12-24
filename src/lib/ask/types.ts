@@ -1,5 +1,5 @@
 /**
- * Shapes for "Ask this portfolio": a compact, serialisable digest of the
+ * Shapes for the portfolio assistant: a compact, serialisable digest of the
  * site's own data (built on the server) and the answers the local engine
  * produces from it. No language model is involved anywhere.
  */
@@ -24,6 +24,19 @@ export interface KbProject {
   technologies: string[];
   tags: string[];
   links: KbLink[];
+  /** What the project set out to solve. */
+  problem: string;
+  features: string[];
+  /** Implementation, architecture and contribution notes; searched for evidence about a technology. */
+  details: string[];
+}
+
+export interface KbPost {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  tags: string[];
 }
 
 export interface KbExperience {
@@ -66,6 +79,7 @@ export interface KnowledgeBase {
     certifications: string[];
   };
   services: { slug: string; title: string; summary: string; technologies: string[] }[];
+  posts: KbPost[];
 }
 
 /* ---------------------------------------------------------------- Answers */

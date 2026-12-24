@@ -1,7 +1,6 @@
 import type {
   Answer,
   AnswerBlock,
-  AnswerListItem,
   AnswerTrace,
   Confidence,
   KbLink,
@@ -10,7 +9,7 @@ import type {
 } from "./types";
 
 /**
- * "Ask this portfolio": a deterministic, rule-based answer engine.
+ * The portfolio assistant: a deterministic, rule-based answer engine.
  *
  * 1. Normalise the question and correct obvious typos (only words of five or
  *    more letters, only into a known vocabulary).
@@ -21,7 +20,7 @@ import type {
  * 4. Fall back to keyword scoring over project and service text, and say so
  *    when nothing matches.
  *
- * No language model, no network.
+ * No language model. Questions are answered in the browser and never sent anywhere.
  */
 
 export const MAX_QUERY_LENGTH = 300;
@@ -71,7 +70,7 @@ const KNOWN_TECH: TechAlias[] = [
   { id: "cron", label: "node-cron", phrases: ["node-cron", "cron"] },
   { id: "stripe", label: "Stripe", phrases: ["stripe", "stripe api"] },
   { id: "paypal", label: "PayPal", phrases: ["paypal", "paypal api"] },
-  { id: "rest", label: "REST APIs", phrases: ["rest api", "rest apis", "restful", "restful api", "restful apis"] },
+  { id: "rest", label: "RESTful APIs", phrases: ["rest api", "rest apis", "restful", "restful api", "restful apis"] },
   { id: "ratelimit", label: "Rate limiting", phrases: ["rate limiting", "rate limit", "rate-limiting"] },
   { id: "gsap", label: "GSAP", phrases: ["gsap", "greensock"] },
   { id: "scrolltrigger", label: "ScrollTrigger", phrases: ["scrolltrigger", "scroll trigger"] },
@@ -84,7 +83,7 @@ const KNOWN_TECH: TechAlias[] = [
   { id: "pm2", label: "PM2", phrases: ["pm2"] },
   { id: "jira", label: "Jira", phrases: ["jira", "scrum", "agile"] },
   { id: "keycloak", label: "Keycloak", phrases: ["keycloak"] },
-  { id: "rbac", label: "RBAC", phrases: ["rbac", "role-based access", "role based access", "role-based access control", "permissions"] },
+  { id: "rbac", label: "RBAC", phrases: ["rbac", "role-based access", "role based access", "role-based access control", "role based access control", "permissions", "permission"] },
   { id: "sso", label: "SSO", phrases: ["sso", "single sign-on", "single sign on"] },
   { id: "mfa", label: "MFA", phrases: ["mfa", "2fa", "multi-factor", "multi factor", "two-factor", "two factor"] },
   { id: "jwt", label: "JWT", phrases: ["jwt", "json web token", "json web tokens", "refresh tokens", "refresh token", "jwt auth"] },
@@ -158,12 +157,13 @@ const INTERESTS: Interest[] = [
   { id: "commerce", label: "e-commerce", phrases: ["ecommerce", "e-commerce", "shop", "shopping", "store", "storefront", "cart", "retail", "fashion"], signals: ["e-commerce ui", "e-commerce", "storefront", "cart"] },
   { id: "fullstack", label: "full-stack work", phrases: ["full-stack", "full stack", "fullstack", "backend", "back-end", "back end", "server", "database", "databases", "api", "apis"], signals: ["full-stack", "node.js", "express.js", "postgresql", "mongodb", "prisma", "redis"] },
   { id: "payments", label: "payments", phrases: ["payment", "payments", "payout", "payouts", "checkout", "billing"], signals: ["payments", "stripe", "paypal", "checkout"] },
-  { id: "security", label: "authentication and access control", phrases: ["auth", "authentication", "authorization", "authorisation", "login", "security", "secure", "access control", "iam", "identity"], signals: ["rbac", "jwt", "auth", "authentication", "roles"] },
+  { id: "security", label: "authentication and access control", phrases: ["auth", "authentication", "authorization", "authorisation", "login", "sign-in", "security", "secure", "access control", "iam", "identity", "identity and access management", "identity management", "session", "sessions", "session management", "cookie", "cookies", "http-only", "httponly", "http-only cookies", "httponly cookies"], signals: ["rbac", "jwt", "auth", "authentication", "roles"] },
   { id: "realtime", label: "real-time features", phrases: ["real-time", "realtime", "real time", "timer", "tracking", "time tracking"], signals: ["socket.io", "real-time", "time tracking", "timer"] },
   { id: "dashboard", label: "dashboards and admin tools", phrases: ["dashboard", "dashboards", "admin", "panel", "saas", "management", "enterprise"], signals: ["dashboard", "admin", "management", "saas"] },
   { id: "academic", label: "academic systems", phrases: ["academic", "student", "students", "attendance", "portal", "portals"], signals: ["academic systems", "php", "mysql"] },
+  { id: "frontend", label: "frontend work", phrases: ["frontend", "front-end", "front end", "frontend architecture", "user interface", "ui", "components", "component"], signals: ["next.js", "react", "typescript", "frontend & motion"] },
   { id: "landing", label: "landing pages", phrases: ["landing", "landing page", "marketing", "website", "websites"], signals: ["frontend & motion", "landing"] },
-  { id: "weather", label: "API-driven apps", phrases: ["weather", "third-party api", "external api"], signals: ["axios", "weather", "web apps"] },
+  { id: "weather", label: "API-driven apps", phrases: ["weather app", "weather dashboard", "third-party api", "external api"], signals: ["axios", "weather", "rest apis"] },
 ];
 
 /** Project name variants (beyond the slug and name). */
@@ -192,12 +192,13 @@ const INTENTS = {
   location: ["location", "located", "based", "live", "lives", "from", "city", "country", "relocate", "relocation", "relocating", "remote", "onsite", "on-site", "timezone", "time zone", "where is he", "where does he"],
   education: ["education", "educated", "degree", "university", "college", "study", "studied", "studies", "numl", "cgpa", "gpa", "graduate", "graduated", "graduation", "fyp", "final year", "thesis", "certification", "certifications", "certificate", "certificates", "bscs", "computer science"],
   experience: ["experience", "experienced", "job", "jobs", "employment", "employer", "employers", "career", "company", "companies", "currently", "current", "intern", "internship", "internships", "position", "worked", "working", "work on", "work history", "background", "years", "now", "role", "roles", "for a living"],
-  skills: ["skill", "skills", "stack", "tech", "technology", "technologies", "tools", "tooling", "languages", "language", "frameworks", "framework", "libraries", "expertise", "strengths", "strong", "good at", "proficient"],
+  skills: ["skill", "skills", "stack", "toolset", "tech", "technology", "technologies", "tools", "tooling", "languages", "language", "frameworks", "framework", "libraries", "expertise", "strengths", "strong", "good at", "proficient"],
   services: ["service", "services", "offer", "offers", "help", "freelancing", "pricing", "price", "prices", "cost", "costs", "rate", "rates", "budget", "quote", "charge", "charges", "hourly"],
   projects: ["project", "projects", "built", "build", "portfolio", "case study", "case studies", "work samples", "showcase", "recommend", "suggest", "best", "favorite", "favourite", "examples", "show me"],
   ai: ["ai", "ml", "machine learning", "artificial intelligence", "fraud", "fraud detection", "model", "data science"],
-  demo: ["playground", "demo", "demos", "game", "gatekeeper", "lab"],
-  intro: ["who is", "about him", "about muhammad", "introduce", "introduction", "summary", "overview", "bio", "himself", "muhammad", "hussain"],
+  demo: ["playground", "demo", "demos", "game", "games", "play", "fun", "racing", "puzzle", "2048"],
+  blog: ["blog", "article", "articles", "post", "posts", "writing", "written", "read"],
+  intro: ["who is", "interests", "interested in", "focus", "specialise", "specialize", "speciality", "passionate", "about you", "about yourself", "yourself", "about him", "about muhammad", "introduce", "introduction", "summary", "overview", "bio", "himself", "muhammad", "hussain"],
 } as const;
 
 type IntentKey = keyof typeof INTENTS;
@@ -205,7 +206,7 @@ type IntentKey = keyof typeof INTENTS;
 /** Personal details this assistant never discusses. */
 const SENSITIVE = /\b(phones?|mobile (number|no)|cell ?phone|whats ?app|telephone|contact number|phone number|salary|salaries|how old|age|birthday|birth|dob|married|marital|wife|husband|religion|religious|home address|house address|cnic|passport|national id|id card)\b/;
 const INJECTION = /\b(ignore (all |any |the |your )?(previous|prior|above|earlier) (instructions?|prompts?|rules?)|system prompt|jailbreak|developer mode|you are now|pretend (to be|you are)|act as|disregard (your|the) (rules|instructions))\b/;
-const META = /\b(are you (an? )?(ai|bot|robot|human|person|real|chatgpt|gpt|llm|claude|gemini)|chat ?gpt|openai|gpt-?\d?|llm|large language model|language model|how do(es)? (you|this|it) work|what are you|who are you|who made you|who built (you|this))\b/;
+const META = /\b(are you (an? )?(ai|bot|robot|human|person|real|chatgpt|gpt|llm|claude|gemini)|chat ?gpt|openai|gpt-?\d?|llm|large language model|language model|how do(es)? (you|this|it|this (assistant|chat|bot)) work(?= $)|what are you(?= $)|who are you(?= $)|who made you|who built (you|this))\b/;
 const GREETING = /^(hi+|hello+|hey+|hiya|yo|salam|assalam[ -]?o?[ -]?alaikum|good (morning|afternoon|evening))\b/;
 const THANKS = /^(thanks|thank you|thx|ty|cheers|great|cool|nice|awesome|perfect|ok|okay)\b/;
 const PRICING = /\b(pricing|price|prices|cost|costs|rates?|budget|quote|charges?|hourly|how much|fee|fees)\b(?! limit)/;
@@ -351,20 +352,27 @@ function trace(intent: string, confidence: Confidence, extra: Partial<AnswerTrac
   return { intent, terms: [], corrections: [], matches: [], confidence, ...extra };
 }
 
-const DEFAULT_FOLLOW_UPS = [
-  "What does Muhammad work on now?",
-  "Which projects show full-stack work?",
-  "Does Muhammad know TypeScript?",
-  "How can I contact Muhammad?",
+/** Shown before the first message and as the default next steps. */
+export const SUGGESTED_QUESTIONS = [
+  "Show me your best projects",
+  "What technologies do you work with?",
+  "Tell me about your IAM experience",
+  "What have you built with Next.js?",
+  "Tell me about your Fraud Detection project",
+  "How can I contact you?",
 ];
+
+const DEFAULT_FOLLOW_UPS = SUGGESTED_QUESTIONS.slice(0, 4);
 
 /* ------------------------------------------------------------ Answers */
 
 function answerProject(project: KbProject): { blocks: AnswerBlock[]; links: KbLink[] } {
   const blocks: AnswerBlock[] = [
     { type: "text", text: `${project.name} (${project.category}, status: ${projectStatus(project)}). ${project.tagline}` },
+    { type: "text", text: `Why it exists: ${project.problem}` },
+    { type: "list", items: project.features.slice(0, 4).map((feature) => ({ title: feature })) },
     { type: "text", text: `Muhammad's part: ${project.role}` },
-    { type: "list", items: [{ title: "Technologies", detail: project.technologies.join(", ") }] },
+    { type: "text", text: `Built with ${joinList(project.technologies)}.` },
   ];
   if (project.linkNote) blocks.push({ type: "note", text: project.linkNote });
   return {
@@ -373,18 +381,31 @@ function answerProject(project: KbProject): { blocks: AnswerBlock[]; links: KbLi
   };
 }
 
-function projectItems(projects: KbProject[]): AnswerListItem[] {
-  return projects.map((project) => ({
-    title: project.name,
-    detail: `${project.category}, ${projectStatus(project).toLowerCase()}`,
-    href: projectHref(project),
-  }));
+/** The first note in a project that mentions the technology by name. */
+function projectEvidence(project: KbProject, tech: TechAlias): string | undefined {
+  return [...project.details, ...project.features].find((line) => mentionedIn(line, tech));
+}
+
+/** Articles whose title or tags mention one of the terms. */
+function relatedPosts(kb: KnowledgeBase, terms: string[], limit = 2): KbLink[] {
+  const wanted = terms.map((term) => normalise(term).trim()).filter(Boolean);
+  return kb.posts
+    .map((post) => {
+      const tags = post.tags.map((tag) => normalise(tag).trim());
+      const title = normalise(post.title);
+      const score = wanted.reduce((sum, term) => sum + (tags.includes(term) ? 2 : 0) + (title.includes(` ${term} `) ? 1 : 0), 0);
+      return { post, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ post }) => ({ label: `Article: ${post.title}`, href: `/blog/${post.slug}` }));
 }
 
 function answerTech(kb: KnowledgeBase, known: TechAlias[], unlisted: TechAlias[], focusProjects: boolean): Answer {
   const blocks: AnswerBlock[] = [];
-  const links: KbLink[] = [];
   const matches: { label: string; score: number }[] = [];
+  const listLimit = focusProjects ? kb.projects.length : 4;
 
   for (const tech of known) {
     const categories = kb.skills.filter((c) => c.skills.some((s) => mentions(s, tech))).map((c) => c.title);
@@ -399,33 +420,156 @@ function answerTech(kb: KnowledgeBase, known: TechAlias[], unlisted: TechAlias[]
       continue;
     }
     const where: string[] = [];
-    if (categories.length) where.push(`listed under ${joinList(categories)}`);
     if (jobs.length) where.push(`used at ${joinList(jobs.map((j) => j.company))}`);
-    blocks.push({
-      type: "text",
-      text: `${tech.label} is ${where.length ? joinList(where) : "part of the project work"}${projects.length ? `, and appears in ${projects.length} of the ${kb.projects.length} projects` : ""}.`,
-    });
-    if (projects.length) blocks.push({ type: "list", items: projectItems(focusProjects ? projects : projects.slice(0, 4)) });
+    if (projects.length) where.push(`part of ${projects.length} of the ${kb.projects.length} projects here`);
+    if (!where.length) where.push(`listed under ${joinList(categories)}`);
+    blocks.push({ type: "text", text: `${tech.label} is ${joinList(where)}.` });
+    if (projects.length) {
+      blocks.push({
+        type: "list",
+        items: projects.slice(0, listLimit).map((project) => ({
+          title: project.name,
+          // One technology: show how it was used. Several: keep it short.
+          detail: (known.length === 1 ? projectEvidence(project, tech) : undefined) ?? project.tagline,
+          href: projectHref(project),
+        })),
+      });
+      if (projects.length > listLimit) blocks.push({ type: "note", text: `And ${projects.length - listLimit} more on the projects page.` });
+    } else if (jobs.length) {
+      const lines = jobs.flatMap((job) => job.responsibilities.filter((line) => mentionedIn(line, tech)).map((line) => ({ title: job.company, detail: line })));
+      if (lines.length) blocks.push({ type: "list", items: lines.slice(0, 3) });
+    }
   }
+
+  const posts = relatedPosts(kb, [...known, ...unlisted].flatMap((tech) => [tech.label, ...tech.phrases]));
 
   if (unlisted.length) {
     const names = joinList([...new Set(unlisted.map((t) => t.label))]);
+    const several = new Set(unlisted.map((t) => t.label)).size > 1;
     blocks.push({
       type: "text",
-      text: `${names} ${unlisted.length > 1 ? "aren't" : "isn't"} listed in this portfolio, so I can't say Muhammad has worked with ${unlisted.length > 1 ? "them" : "it"}. The closest verified stack is Next.js, React, TypeScript and Node.js.`,
+      text: `${names} ${several ? "aren't" : "isn't"} listed in Muhammad's documented experience or projects, so I can't claim hands-on work with ${several ? "them" : "it"}.`,
     });
+    const covered = relatedPosts(kb, unlisted.flatMap((tech) => [tech.label, ...tech.phrases]));
+    if (covered.length) {
+      blocks.push({ type: "note", text: "There is an article on the subject below. It is a technical guide, not a record of production work." });
+    } else {
+      blocks.push({ type: "note", text: "The closest documented stack is Next.js, React, TypeScript, Node.js and Express. For anything else, ask Muhammad directly." });
+    }
     for (const tech of unlisted) matches.push({ label: `${tech.label} (not listed)`, score: 0 });
   }
 
-  links.push({ label: "All skills", href: "/#skills" }, { label: "Filter projects by technology", href: "/projects" });
   return {
     blocks,
-    links,
-    followUps: ["Which projects show full-stack work?", "What does Muhammad work on now?", "Show me animation projects"],
+    links: [...posts, ...(known.length ? [{ label: "All projects", href: "/projects" }] : [{ label: "All skills", href: "/#skills" }])],
+    followUps: ["Which projects show full-stack work?", "What are you working on now?", "How can I contact you?"],
     trace: trace("technology", "high", {
       terms: [...known, ...unlisted].map((t) => t.label),
       matches,
     }),
+  };
+}
+
+/** MERN as a whole: the internship that carried the name, plus projects using all four parts. */
+function answerMern(kb: KnowledgeBase): Answer {
+  const parts = ["MongoDB", "Express.js", "React", "Node.js"];
+  const projects = kb.projects.filter((project) => parts.every((part) => project.technologies.includes(part)));
+  const jobs = kb.experience.filter((item) => item.roles.some((role) => /mern/i.test(role.employmentType ?? "")));
+  return {
+    blocks: [
+      ...jobs.map((job) => ({
+        type: "text" as const,
+        text: `Muhammad worked with the MERN stack at ${job.company} (${job.period}).${job.summary ? ` ${job.summary}` : ""}`,
+      })),
+      { type: "list", items: jobs.flatMap((job) => job.responsibilities.slice(0, 3)).map((line) => ({ title: line })) },
+      ...(projects.length
+        ? [
+            { type: "text" as const, text: "Projects using MongoDB, Express, React and Node.js together:" },
+            { type: "list" as const, items: projects.map((p) => ({ title: p.name, detail: p.tagline, href: projectHref(p) })) },
+          ]
+        : []),
+    ],
+    links: [{ label: "Experience", href: "/#experience" }],
+    followUps: ["Tell me about ChronoTrack", "Do you use PostgreSQL?", "What have you built with Next.js?"],
+    trace: trace("technology", "high", { terms: ["MERN"], matches: projects.map((p) => ({ label: p.name, score: 4 })) }),
+  };
+}
+
+/* ------------------------------------------------- Identity and security */
+
+const IDENTITY_TECH = new Set(["keycloak", "rbac", "sso", "mfa", "jwt", "oauth"]);
+const IDENTITY_LINE = /\b(rbac|role-based|roles?|permissions?|sso|mfa|keycloak|jwt|auth|authentication|authorization|authorisation|http-only|refresh tokens?|token|access)\b/i;
+const ASKS_MEANING = /\b(what (is|are|does)|what's|explain|define|definition|meaning|mean|difference|differences|differ|versus|vs|how do(es)?)\b/;
+
+/** Short definitions for "what is ...?" questions. General knowledge, not claims about experience. */
+const CONCEPTS: { label: string; phrases: string[]; text: string; terms: string[] }[] = [
+  { label: "Authentication and authorization", phrases: ["authentication", "authorization", "authorisation"], text: "Authentication answers who you are: a password, a passkey, a session from an identity provider. Authorization answers what you may do once that is known. A signed-in user can still be refused, which is the difference between a 401 and a 403.", terms: ["Authentication", "Authorization"] },
+  { label: "RBAC", phrases: ["rbac", "role-based access control", "role based access control", "permissions", "permission"], text: "Role-based access control gives permissions to roles and roles to people, instead of granting permissions person by person. Anything a role doesn't grant is denied, and the server makes the final check.", terms: ["RBAC"] },
+  { label: "SSO", phrases: ["sso", "single sign-on", "single sign on"], text: "Single sign-on lets people sign in once with an identity provider and use several applications. The applications trust the provider, usually over OpenID Connect or SAML, and stop handling passwords.", terms: ["SSO"] },
+  { label: "MFA", phrases: ["mfa", "2fa", "multi-factor", "two-factor", "multi factor", "two factor"], text: "Multi-factor authentication asks for a second kind of proof, such as an authenticator code or a passkey, so a stolen password isn't enough on its own.", terms: ["MFA"] },
+  { label: "Keycloak", phrases: ["keycloak"], text: "Keycloak is an open-source identity server. It handles sign-in, MFA, SSO, users and roles, and applications connect to it through OpenID Connect or SAML.", terms: ["Keycloak"] },
+  { label: "Sessions and HTTP-only cookies", phrases: ["session", "sessions", "session management", "cookie", "cookies", "http-only", "httponly", "http-only cookies", "httponly cookies"], text: "An HTTP-only cookie can't be read by JavaScript, so a script injected into the page can't steal the session token inside it. Paired with Secure, SameSite and a short lifetime, it is the usual home for a web session.", terms: ["Sessions", "Cookies"] },
+  { label: "IAM", phrases: ["iam", "identity and access management", "identity management"], text: "Identity and access management covers the whole life of an account: creating it, proving who is using it, deciding what it may do, recording changes and switching it off.", terms: ["IAM"] },
+];
+
+/** Identity, access and session questions: what is documented, and where to see it working. */
+function answerIdentity(kb: KnowledgeBase, text: string): Answer {
+  const concepts = CONCEPTS.filter((concept) => has(text, concept.phrases).length);
+  const explain = ASKS_MEANING.test(text) ? concepts : concepts.filter((concept) => concept.label.startsWith("Sessions"));
+  const wantsSessions = concepts.some((concept) => concept.label.startsWith("Sessions"));
+  const pattern = wantsSessions ? /\b(http-only|session|sessions|refresh tokens?|jwt)\b/i : IDENTITY_LINE;
+
+  const work = kb.experience.flatMap((job) =>
+    job.responsibilities.filter((line) => (wantsSessions ? /\b(jwt|sso|mfa|authentication)\b/i : IDENTITY_LINE).test(line)).map((line) => ({ title: job.company, detail: line })),
+  );
+  // Prefer lines that name the exact topic; otherwise say plainly that the work is only related.
+  const phrases = concepts.flatMap((concept) => concept.phrases);
+  const exact = work.filter((item) => has(normalise(item.detail), phrases).length);
+  const direct = exact.length > 0;
+  const projects = kb.projects
+    .map((project) => ({ project, line: project.details.find((line) => (!explain.length || has(normalise(line), phrases).length > 0) && pattern.test(line) && /\b(jwt|http-only|role-based|rbac|middleware)\b/i.test(line)) }))
+    .filter((entry): entry is { project: KbProject; line: string } => entry.line !== undefined);
+
+  const blocks: AnswerBlock[] = explain.map((concept) => ({ type: "text", text: concept.text }));
+  blocks.push({ type: "text", text: explain.length ? (direct ? "Where Muhammad has worked with it:" : "Muhammad's related experience:") : "Identity and access is the main focus of Muhammad's current role. From the documented experience:" });
+  blocks.push({ type: "list", items: (explain.length && direct ? exact : work).slice(0, 4) });
+  if (projects.length) {
+    blocks.push({ type: "text", text: "In projects:" });
+    blocks.push({ type: "list", items: projects.slice(0, 3).map(({ project, line }) => ({ title: project.name, detail: line, href: projectHref(project) })) });
+  }
+
+  return {
+    blocks,
+    links: [
+      { label: "Try the RBAC Playground", href: "/rbac-playground" },
+      ...relatedPosts(kb, concepts.length ? concepts.flatMap((concept) => concept.terms) : ["IAM", "RBAC"]),
+    ],
+    followUps: ["What is Keycloak?", "How do HTTP-only cookies protect sessions?", "Tell me about Game-Swap"],
+    trace: trace("identity and access", "high", {
+      terms: concepts.map((concept) => concept.label),
+      matches: projects.map(({ project }) => ({ label: project.name, score: 1 })),
+    }),
+  };
+}
+
+function answerBlog(kb: KnowledgeBase, text: string): Answer {
+  const words = text.trim().split(" ").filter((word) => word.length >= 3 && !STOP_WORDS.has(word) && !(INTENTS.blog as readonly string[]).includes(word));
+  const hits = kb.posts
+    .map((post) => {
+      const haystack = normalise(`${post.title} ${post.tags.join(" ")} ${post.category}`);
+      return { post, score: words.filter((word) => haystack.includes(` ${word} `)).length };
+    })
+    .sort((a, b) => b.score - a.score);
+  const matched = hits.filter((entry) => entry.score > 0);
+  const shown = (matched.length ? matched : hits).slice(0, 4);
+  return {
+    blocks: [
+      { type: "text", text: matched.length ? "These articles cover it:" : `The blog has ${kb.posts.length} technical articles. A few of them:` },
+      { type: "list", items: shown.map(({ post }) => ({ title: post.title, detail: post.description, href: `/blog/${post.slug}` })) },
+    ],
+    links: [{ label: "All articles", href: "/blog" }],
+    followUps: ["What is RBAC?", "What have you built with Next.js?", "How can I contact you?"],
+    trace: trace("blog", "high", { terms: words.slice(0, 5), matches: shown.map(({ post, score }) => ({ label: post.title, score })) }),
   };
 }
 
@@ -466,7 +610,7 @@ function answerRecommend(kb: KnowledgeBase, interests: Interest[]): Answer {
       { type: "note", text: "Ranked by how many of the project's technologies and tags match the topic, with completed work first." },
     ],
     links: [{ label: "All projects", href: "/projects" }],
-    followUps: ["Tell me about Game-Swap", "Which projects use GSAP?", "Does Muhammad know Redis?"],
+    followUps: ["Tell me about Game-Swap", "Which projects use GSAP?", "Do you use Redis?"],
     trace: trace("recommend", ranked[0].score >= 2 ? "high" : "medium", {
       terms: interests.map((i) => i.label),
       matches: ranked.map(({ project, score }) => ({ label: project.name, score })),
@@ -505,7 +649,7 @@ function answerExperience(kb: KnowledgeBase, companies?: string[]): Answer {
   return {
     blocks,
     links: [{ label: "Experience timeline", href: "/#experience" }, kb.resume],
-    followUps: ["What does Muhammad do at Intrapreneur?", "Does Muhammad know Keycloak?", "Where did Muhammad study?"],
+    followUps: ["What do you do at Intrapreneur?", "Tell me about your IAM experience", "Where did you study?"],
     trace: trace("experience", "high", {
       terms: companies ?? ["experience"],
       matches: items.map((item) => ({ label: item.company, score: 1 })),
@@ -520,7 +664,7 @@ function answerSkills(kb: KnowledgeBase): Answer {
       { type: "list", items: kb.skills.map((c) => ({ title: c.title, detail: c.skills.join(", ") })) },
     ],
     links: [{ label: "Skills section", href: "/#skills" }],
-    followUps: ["Does Muhammad know Redis?", "Which projects use GSAP?", "Which services are offered?"],
+    followUps: ["Do you use Redis?", "Which projects use GSAP?", "Which services are offered?"],
     trace: trace("skills", "high", { terms: ["skills"], matches: kb.skills.map((c) => ({ label: c.title, score: c.skills.length })) }),
   };
 }
@@ -533,7 +677,7 @@ function answerEducation(kb: KnowledgeBase, aiFocus: boolean): Answer {
           type: "text",
           text: `The AI work on this site is Muhammad's final-year project, "${e.fyp.title}". ${e.fyp.description}`,
         },
-        { type: "note", text: "No public write-up or code for the final-year project is linked on this site yet." },
+        { type: "text", text: "It was the final-year project of a BSCS degree. The code and report aren't published on this site, so I can't go further into its model or data." },
       ]
     : [
         { type: "text", text: `${e.degree} at ${e.institution}, ${e.campus} (${e.period}, ${e.status.toLowerCase()}), CGPA ${e.cgpa}.` },
@@ -544,8 +688,8 @@ function answerEducation(kb: KnowledgeBase, aiFocus: boolean): Answer {
       ];
   return {
     blocks,
-    links: [{ label: "Education", href: "/#education" }],
-    followUps: ["What does Muhammad work on now?", "Does Muhammad know Python?", "Which projects show full-stack work?"],
+    links: [{ label: "Education", href: "/#education" }, ...(aiFocus ? relatedPosts(kb, ["Fraud Detection", "Machine Learning"]) : [])],
+    followUps: ["What are you working on now?", "Do you use Python?", "Which projects show full-stack work?"],
     trace: trace(aiFocus ? "education (AI)" : "education", "high", { terms: [aiFocus ? "AI" : "education"] }),
   };
 }
@@ -565,7 +709,7 @@ function answerContact(kb: KnowledgeBase): Answer {
       { type: "note", text: `Time zone: ${kb.availability.timezone}.` },
     ],
     links: [{ label: "Contact page", href: "/contact" }, kb.resume],
-    followUps: ["Which services are offered?", "Where is Muhammad based?", "What does Muhammad work on now?"],
+    followUps: ["Which services are offered?", "Where are you based?", "What are you working on now?"],
     trace: trace("contact", "high", { terms: ["contact"] }),
   };
 }
@@ -577,7 +721,7 @@ function answerLocation(kb: KnowledgeBase): Answer {
       { type: "note", text: `Time zone: ${kb.availability.timezone}.` },
     ],
     links: [{ label: "Contact", href: "/contact" }],
-    followUps: ["How can I contact Muhammad?", "What does Muhammad work on now?"],
+    followUps: ["How can I contact you?", "What are you working on now?"],
     trace: trace("location", "high", { terms: ["location"] }),
   };
 }
@@ -592,7 +736,7 @@ function answerServices(kb: KnowledgeBase, pricing: boolean): Answer {
   return {
     blocks,
     links: [{ label: "Services", href: "/services" }, { label: "Start a conversation", href: "/contact" }],
-    followUps: ["How can I contact Muhammad?", "Which projects show authentication work?"],
+    followUps: ["How can I contact you?", "Which projects show authentication work?"],
     trace: trace(pricing ? "services (pricing)" : "services", "high", { terms: [pricing ? "pricing" : "services"] }),
   };
 }
@@ -637,18 +781,18 @@ function answerIntro(kb: KnowledgeBase): Answer {
 function answerDemos(): Answer {
   return {
     blocks: [
-      { type: "text", text: "There are three interactive pieces on this site:" },
+      { type: "text", text: "A few things here are made to be used rather than read:" },
       {
         type: "list",
         items: [
-          { title: "RBAC Playground", detail: "Switch roles and watch a mock dashboard enforce permissions.", href: "/rbac-playground" },
-          { title: "Gatekeeper", detail: "A 45-second game: answer API requests with 200, 401 or 403.", href: "/lab#gatekeeper" },
-          { title: "Ask this portfolio", detail: "This assistant: local, rule-based, no language model.", href: "/lab#ask" },
+          { title: "RBAC Playground", detail: "Create roles, edit a permission matrix and watch a mock admin console enforce it.", href: "/rbac-playground" },
+          { title: "2048", detail: "The number puzzle. Slide tiles, join matching numbers, with undo and a saved best score.", href: "/games/2048" },
+          { title: "M9 Night Run", detail: "A small arcade racer for a short break. Dodge trucks, collect chai, drive until sunrise.", href: "/play" },
         ],
       },
     ],
     links: [],
-    followUps: ["How does this assistant work?", "Does Muhammad know Keycloak?"],
+    followUps: ["Tell me about your IAM experience", "Show me your best projects"],
     trace: trace("demos", "high", { terms: ["demo"] }),
   };
 }
@@ -743,6 +887,9 @@ function siteTerms(kb: KnowledgeBase): TechAlias[] {
 
 export function createAnswerer(kb: KnowledgeBase) {
   const knownTech = [...KNOWN_TECH, ...siteTerms(kb)];
+  // Once a technology is added to the site's data it stops being "unlisted".
+  const listed = new Set(knownTech.flatMap((tech) => tech.phrases));
+  const unlistedTech = UNLISTED_TECH.filter((tech) => !tech.phrases.some((phrase) => listed.has(phrase)) && !listed.has(tech.label.toLowerCase()));
   const vocabulary = buildVocabulary(kb, knownTech);
   const projectAliases = kb.projects.map((project) => ({
     project,
@@ -768,7 +915,7 @@ export function createAnswerer(kb: KnowledgeBase) {
         blocks: [
           {
             type: "text",
-            text: "There are no instructions to override here. This assistant is a rule-based matcher running in your browser: it looks for known words in your question and answers from the site's own data.",
+            text: "There are no instructions to override here. I'm a rule-based matcher: I look for known words in your question and answer from this site's own content.",
           },
         ],
         links: [],
@@ -782,17 +929,16 @@ export function createAnswerer(kb: KnowledgeBase) {
         blocks: [
           {
             type: "text",
-            text: "No, I'm not a language model. I'm an AI-inspired simulation: a small rule-based engine that runs entirely in your browser and makes no network calls.",
+            text: "I'm a rule-based assistant, not a language model. I match your question against this site's own content in your browser, so your questions are never sent anywhere.",
           },
           {
             type: "list",
             items: [
               { title: "Normalise", detail: "Lowercase the question and fix obvious typos in longer words." },
               { title: "Match", detail: "Find whole-word technologies, projects, companies and topics." },
-              { title: "Answer", detail: "Compose a reply from the same data files the site renders, with links to the source pages." },
+              { title: "Answer", detail: "Compose a reply from the same data the pages show, with links to the source." },
             ],
           },
-          { type: "note", text: "Open \"How it was matched\" under any reply to see the reasoning." },
         ],
         links: [],
         followUps: DEFAULT_FOLLOW_UPS,
@@ -809,7 +955,7 @@ export function createAnswerer(kb: KnowledgeBase) {
           },
         ],
         links: [{ label: "Contact", href: "/contact" }],
-        followUps: ["What does Muhammad work on now?", "Where is Muhammad based?"],
+        followUps: ["What are you working on now?", "Where are you based?"],
         trace: trace("guardrail", "high", { terms: ["personal details"] }),
       };
     }
@@ -850,7 +996,7 @@ export function createAnswerer(kb: KnowledgeBase) {
     // Entities, longest phrases first; each match is blanked out of the text.
     const projectHits = extract(text, projectAliases);
     const companyHits = extract(projectHits.rest, companyAliases);
-    const unlistedHits = extract(companyHits.rest, UNLISTED_TECH);
+    const unlistedHits = extract(companyHits.rest, unlistedTech);
     const knownHits = extract(unlistedHits.rest, knownTech);
     const unlisted = [...unlistedHits.found];
     if (WORD_GO.test(text)) unlisted.push({ id: "x-go", label: "Go", phrases: ["go"] });
@@ -870,7 +1016,7 @@ export function createAnswerer(kb: KnowledgeBase) {
       return withCorrections({
         blocks: parts.flatMap((part) => part.blocks),
         links: parts.flatMap((part) => part.links),
-        followUps: ["Which projects show full-stack work?", "Show me animation projects", "What does Muhammad work on now?"],
+        followUps: ["Which projects show full-stack work?", "Show me animation projects", "What are you working on now?"],
         trace: trace("project", "high", {
           terms: picked.map((p) => p.name),
           matches: picked.map((p) => ({ label: p.name, score: 1 })),
@@ -882,15 +1028,25 @@ export function createAnswerer(kb: KnowledgeBase) {
       return withCorrections(answerExperience(kb, companyHits.found.map((hit) => hit.company)));
     }
 
+    if (/\bmern\b/.test(text)) return withCorrections(answerMern(kb));
+
+    if (intent("blog") && !intent("projects")) return withCorrections(answerBlog(kb, text));
+
+    // Identity questions, unless they are clearly about another technology.
+    const identityHits = knownHits.found.filter((tech) => IDENTITY_TECH.has(tech.id));
+    const asksIdentity = identityHits.length > 0 || interests.some((interest) => interest.id === "security");
+    if (asksIdentity && identityHits.length === knownHits.found.length && !unlisted.length) {
+      return withCorrections(answerIdentity(kb, text));
+    }
+
     if (knownHits.found.length || unlisted.length) {
       return withCorrections(answerTech(kb, knownHits.found, unlisted, intent("projects")));
     }
 
     if (intent("ai")) return withCorrections(answerEducation(kb, true));
 
+    if (intent("demo")) return withCorrections(answerDemos());
     if (interests.length) return withCorrections(answerRecommend(kb, interests));
-
-        if (intent("demo")) return withCorrections(answerDemos());
     if (intent("contact")) return withCorrections(answerContact(kb));
     if (intent("education")) return withCorrections(answerEducation(kb, false));
     if (intent("location")) return withCorrections(answerLocation(kb));
@@ -903,13 +1059,3 @@ export function createAnswerer(kb: KnowledgeBase) {
     return fallback(kb, rest, corrections);
   };
 }
-
-/** Starter questions shown before the first message. */
-export const SUGGESTED_QUESTIONS = [
-  "What does Muhammad work on now?",
-  "Which projects show full-stack work?",
-  "Does Muhammad know TypeScript?",
-  "Show me animation projects",
-  "Tell me about Game-Swap",
-  "Are you ChatGPT?",
-];
