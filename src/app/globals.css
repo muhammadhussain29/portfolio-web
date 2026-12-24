@@ -328,6 +328,10 @@
     animation-delay: var(--delay, 0ms);
   }
 
+  .motion-pop {
+    animation: line-in 0.18s ease-out both;
+  }
+
   .motion-line {
     animation: var(--animate-line);
     animation-delay: var(--delay, 0ms);
@@ -721,6 +725,9 @@
   }
   .chat-panel[data-closing] {
     animation: chat-out 0.16s ease-in forwards;
+  }
+  .game-overlay {
+    animation: fade 260ms 260ms ease-out backwards;
   }
   .chat-message {
     animation: chat-message 0.24s ease-out both;

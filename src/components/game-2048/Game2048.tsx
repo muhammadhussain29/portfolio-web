@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowRight, Plus, RotateCcw, Undo2, Volume2, VolumeX } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { Overlay, Stat, boardSize, primaryButton, quietButton } from "@/components/games/ui";
 import { useMounted } from "@/hooks/useMounted";
 import { Game2048Audio } from "@/lib/game-2048/audio";
 import { createGame, keepGoing, move, readValues, settle, type Direction, type Game } from "@/lib/game-2048/engine";
@@ -39,34 +40,8 @@ const format = new Intl.NumberFormat("en-US");
 
 const deal = (game: Game): Session => ({ game, opening: settle(game), history: [], moves: 0, recordBefore: readBest() });
 
-/** Capped by height too, so the whole board fits on a phone held sideways. */
-const boardSize = "mx-auto w-full [grid-area:board] max-lg:max-w-[max(14rem,calc(100svh-6rem))]";
-const primaryButton =
-  "inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground transition-[background-color,transform] duration-200 hover:bg-accent-strong active:scale-[0.97]";
-const quietButton =
-  "inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-3 text-sm sm:px-4 font-medium text-muted-foreground transition-colors duration-200 hover:border-border-strong hover:text-foreground justify-center whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:text-muted-foreground";
 const iconButton =
   "ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground transition-colors duration-200 hover:border-border-strong hover:text-foreground lg:ml-0";
-
-function Stat({ label, value, children }: { label: string; value: number; children?: ReactNode }) {
-  return (
-    <div className="relative min-w-24 rounded-2xl border border-border bg-surface px-4 py-2.5">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-0.5 text-xl leading-tight font-semibold text-foreground tabular-nums">{format.format(value)}</dd>
-      {children}
-    </div>
-  );
-}
-
-function Overlay({ title, detail, children }: { title: string; detail: string; children: ReactNode }) {
-  return (
-    <div className={cn(styles.overlay, "absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/75 p-5 backdrop-blur-[3px] text-center")}>
-      <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{title}</h2>
-      <p className="text-muted-foreground tabular-nums">{detail}</p>
-      <div className="mt-2 flex flex-wrap justify-center gap-2.5">{children}</div>
-    </div>
-  );
-}
 
 function describe({ game, moves }: Session): string {
   if (game.status === "won") return `You made 2048. Score ${game.score}.`;
@@ -143,7 +118,15 @@ function Play() {
     saveSound(!sound);
   };
 
-  useEffect(() => () => audio.current?.dispose(), []);
+  // Cleared as well as closed: Next.js keeps visited pages alive, so this
+  // component can come back and needs a fresh audio context then.
+  useEffect(
+    () => () => {
+      audio.current?.dispose();
+      audio.current = null;
+    },
+    [],
+  );
 
   useEffect(() => {
     if (game.status !== "playing") primaryRef.current?.focus({ preventScroll: true });
@@ -211,14 +194,14 @@ function Play() {
     <div ref={rootRef} className="contents">
       <div className="flex items-center gap-2.5 [grid-area:score]">
         <dl className="flex gap-2.5">
-          <Stat label="Score" value={game.score}>
+          <Stat label="Score" value={format.format(game.score)}>
             {game.gained ? (
               <span key={moves} aria-hidden className={cn(styles.gain, "absolute top-2 right-3 text-sm font-semibold text-accent-2 tabular-nums")}>
                 +{format.format(game.gained)}
               </span>
             ) : null}
           </Stat>
-          <Stat label="Best" value={best} />
+          <Stat label="Best" value={format.format(best)} />
         </dl>
         <button type="button" onClick={toggleSound} aria-label={soundLabel} title={soundLabel} className={iconButton}>
           {sound ? <Volume2 aria-hidden className="size-5" /> : <VolumeX aria-hidden className="size-5" />}
@@ -240,30 +223,26 @@ function Play() {
           <Board tiles={game.tiles} absorbed={game.absorbed} />
         </div>
         {game.status === "won" ? (
-          <div className="absolute inset-0 overflow-hidden rounded-3xl">
-            <Overlay title="You made 2048" detail={scoreLine}>
-              <button ref={primaryRef} type="button" onClick={goOn} className={primaryButton}>
-                Keep going
-                <ArrowRight aria-hidden className="size-4" />
-              </button>
-              <button type="button" onClick={startNew} className={quietButton}>
-                New game
-              </button>
-            </Overlay>
-          </div>
+          <Overlay title="You made 2048" detail={scoreLine}>
+            <button ref={primaryRef} type="button" onClick={goOn} className={primaryButton}>
+              Keep going
+              <ArrowRight aria-hidden className="size-4" />
+            </button>
+            <button type="button" onClick={startNew} className={quietButton}>
+              New game
+            </button>
+          </Overlay>
         ) : null}
         {game.status === "over" ? (
-          <div className="absolute inset-0 overflow-hidden rounded-3xl">
-            <Overlay title="No moves left" detail={game.score > recordBefore ? `New best: ${scoreLine}` : scoreLine}>
-              <button ref={primaryRef} type="button" onClick={startNew} className={primaryButton}>
-                New game
-              </button>
-              <button type="button" onClick={undo} className={quietButton}>
-                <Undo2 aria-hidden className="size-4" />
-                Undo last move
-              </button>
-            </Overlay>
-          </div>
+          <Overlay title="No moves left" detail={game.score > recordBefore ? `New best: ${scoreLine}` : scoreLine}>
+            <button ref={primaryRef} type="button" onClick={startNew} className={primaryButton}>
+              New game
+            </button>
+            <button type="button" onClick={undo} className={quietButton}>
+              <Undo2 aria-hidden className="size-4" />
+              Undo last move
+            </button>
+          </Overlay>
         ) : null}
       </div>
 

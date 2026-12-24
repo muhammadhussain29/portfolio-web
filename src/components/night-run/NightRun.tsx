@@ -7,6 +7,7 @@ import { MAX_HORNS, createRun, honk, step, steer, type Run, type RunEvent } from
 import { drawFrame } from "@/lib/night-run/render";
 import { createSprites, type SpriteSet } from "@/lib/night-run/sprites";
 import { saveBest, saveSound, useBestScore, useSound } from "@/lib/night-run/storage";
+import { useActivePanel } from "@/lib/floating-panel";
 import { cn } from "@/utils/cn";
 
 type Status = "ready" | "playing" | "paused" | "resuming" | "over";
@@ -230,7 +231,7 @@ export function NightRun() {
     };
   }, [status, report]);
 
-  // Leaving the tab or window pauses the run.
+  // Leaving the tab, window or page pauses the run.
   useEffect(() => {
     const onVisibility = () => {
       if (document.hidden) pause();
@@ -240,13 +241,18 @@ export function NightRun() {
     return () => {
       window.removeEventListener("blur", pause);
       document.removeEventListener("visibilitychange", onVisibility);
+      pause();
     };
   }, [pause]);
 
+  // So does opening the floating games list, which takes the keyboard.
+  const panelOpen = useActivePanel() !== null;
+  if (panelOpen && (status === "playing" || status === "resuming")) setStatus("paused");
+
   useEffect(() => {
     if (status === "playing" || status === "resuming") audio.current?.setEngine(0);
-    if (status === "paused" || status === "over") primaryRef.current?.focus({ preventScroll: true });
-  }, [status]);
+    if ((status === "paused" || status === "over") && !panelOpen) primaryRef.current?.focus({ preventScroll: true });
+  }, [status, panelOpen]);
 
   useEffect(() => {
     if (!toast) return;
@@ -353,7 +359,7 @@ export function NightRun() {
               }}
               aria-label={`Sound horn, ${hud.horns} of ${MAX_HORNS} left`}
               className={cn(
-                "absolute bottom-3 left-1/2 inline-flex h-12 -translate-x-1/2 touch-manipulation items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors sm:bottom-4 sm:left-auto sm:right-4 sm:translate-x-0",
+                "absolute bottom-3 left-1/2 inline-flex h-12 -translate-x-1/2 touch-manipulation items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors sm:bottom-4 sm:left-4 sm:translate-x-0",
                 hud.horns ? "bg-[#f5b81c] text-[#231708] hover:bg-[#ffcf3f]" : "bg-black/50 text-white/80",
               )}
             >

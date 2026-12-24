@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { ChatWidget } from "@/components/assistant/ChatWidget";
+import { GamesLauncher } from "@/components/games/GamesLauncher";
 import { IS_SITE_URL_CONFIGURED, SITE_CONFIG, SITE_URL } from "@/lib/config";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { PROFILE, SOCIAL_LINKS } from "@/data/profile";
@@ -75,6 +76,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="light"
+      // Lets the router switch smooth scrolling off while it changes pages. Without it
+      // a new page opens at the old scroll position and then glides to the top.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
@@ -90,8 +94,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
-        {/* Reads the pathname, which isn't known while prerendering unlisted slugs. */}
+        {/*
+          Floating controls, mounted once so they survive navigation. Layers: buttons
+          and games panel 40, navbar 50, chat panel 70, skip link 100.
+        */}
+        {/* Both read the pathname, which isn't known while prerendering unlisted slugs. */}
         <Suspense fallback={null}>
+          <GamesLauncher />
           <ChatWidget />
         </Suspense>
       </body>

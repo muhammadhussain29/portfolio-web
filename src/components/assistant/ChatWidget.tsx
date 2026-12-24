@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation";
 import { MessageCircle, RotateCw, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
 import { BrandMark } from "@/components/layout/BrandMark";
+import { isGamePage } from "@/data/games";
+import { closePanel, openPanel, useActivePanel } from "@/lib/floating-panel";
 import { OPEN_ASSISTANT_EVENT } from "@/lib/ask/open";
 import type { KnowledgeBase } from "@/lib/ask/types";
 import { cn } from "@/utils/cn";
 import type { ConversationProps } from "./Conversation";
 
-/** Pages where the button would sit on top of the main content. */
-const HIDDEN_ON = ["/play", "/games/2048"];
 const LOAD_TIMEOUT_MS = 12_000;
 const PANEL_ID = "assistant-panel";
 
@@ -46,7 +46,8 @@ export function ChatWidget() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const loading = useRef(false);
-  const hidden = HIDDEN_ON.includes(pathname);
+  // On game pages the button would sit on top of the board.
+  const hidden = isGamePage(pathname);
   const open = visibility === "open" && !hidden;
 
   const start = useCallback(async () => {
@@ -76,6 +77,16 @@ export function ChatWidget() {
     window.addEventListener(OPEN_ASSISTANT_EVENT, show);
     return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, show);
   }, [show]);
+
+  // Only one floating panel at a time: opening the games list closes the chat.
+  const gamesOpen = useActivePanel() === "games";
+  if (gamesOpen && visibility === "open") setVisibility("closed");
+
+  useEffect(() => {
+    if (!open) return;
+    openPanel("chat");
+    return () => closePanel("chat");
+  }, [open]);
 
   // Move focus into the panel, and stop the page scrolling behind the full-screen sheet.
   useEffect(() => {
@@ -144,7 +155,7 @@ export function ChatWidget() {
           "chat-panel fixed z-[70] flex-col overflow-hidden bg-surface text-foreground outline-none",
           visibility === "closed" ? "hidden" : "flex",
           "inset-0 h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
-          "sm:inset-auto sm:right-6 sm:bottom-[5.75rem] sm:h-[min(38rem,calc(100dvh-8rem))] sm:w-[25rem] sm:rounded-3xl sm:border sm:border-border sm:p-0 sm:shadow-[0_24px_64px_-16px_rgb(var(--shadow-color)/0.45)]",
+          "sm:inset-auto sm:right-[5.75rem] sm:bottom-6 sm:h-[min(38rem,calc(100dvh-7rem))] sm:w-[25rem] sm:rounded-3xl sm:border sm:border-border sm:p-0 sm:shadow-[0_24px_64px_-16px_rgb(var(--shadow-color)/0.45)]",
         )}
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">

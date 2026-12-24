@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GAMES } from "@/data/games";
 import { PROJECTS } from "@/data/projects";
 import { getAllPosts } from "@/lib/blog/posts";
 import { absoluteUrl } from "@/lib/seo";
@@ -17,8 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/services"), changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/rbac-playground"), changeFrequency: "monthly", priority: 0.7 },
     { url: absoluteUrl("/games"), changeFrequency: "yearly", priority: 0.4 },
-    { url: absoluteUrl("/games/2048"), changeFrequency: "yearly", priority: 0.4 },
-    { url: absoluteUrl("/play"), changeFrequency: "yearly", priority: 0.4 },
+    ...GAMES.map((game) => ({ url: absoluteUrl(game.href), changeFrequency: "yearly" as const, priority: 0.4 })),
     { url: absoluteUrl("/blog"), changeFrequency: "weekly", priority: 0.8 },
     { url: absoluteUrl("/contact"), changeFrequency: "yearly", priority: 0.7 },
     ...PROJECTS.map((project) => ({

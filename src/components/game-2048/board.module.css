@@ -168,9 +168,6 @@
   .gain {
     animation: gain 700ms ease-out both;
   }
-  .overlay {
-    animation: overlay 260ms 260ms ease-out backwards;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -203,10 +200,5 @@
   to {
     opacity: 0;
     transform: translateY(-1.6rem);
-  }
-}
-@keyframes overlay {
-  from {
-    opacity: 0;
   }
 }
