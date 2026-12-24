@@ -5,6 +5,7 @@ import { buildContactEmail, sendWithResend } from "@/lib/contact/email";
 import { SlidingWindowLimiter } from "@/lib/contact/rate-limit";
 import { contactSchema, fieldErrorsFrom } from "@/lib/contact/schema";
 import { getContactConfig } from "@/lib/contact/server-config";
+import { sendWithSmtp } from "@/lib/contact/smtp";
 import { verifyTurnstile } from "@/lib/contact/turnstile";
 
 /**
@@ -22,7 +23,7 @@ import { verifyTurnstile } from "@/lib/contact/turnstile";
  *  9. Turnstile (only when TURNSTILE_SECRET_KEY is set)        → 400
  * 10. Email provider configured                                → 503
  * 11. Global send cap (30 / hour per instance)                 → 429
- * 12. Send via Resend (fixed recipient, escaped template)      → 200 | 502
+ * 12. Send via SMTP or Resend (fixed recipient, escaped)       → 200 | 502
  *
  * Logs contain an outcome, a reason and a keyed, truncated IP hash — never
  * the message, name or email address.
@@ -244,7 +245,8 @@ export async function POST(request: Request) {
   }
 
   // 10. Provider configuration — never pretend delivery works without it.
-  if (!config.resendApiKey || !config.fromAddress) {
+  const { smtp, smtpFrom, resendApiKey, fromAddress } = config;
+  if (!(smtp && smtpFrom) && !(resendApiKey && fromAddress)) {
     log("failed", "email-not-configured", ipHash);
     return json(503, {
       ok: false,
@@ -267,14 +269,16 @@ export async function POST(request: Request) {
 
   // 12. Send
   const email = buildContactEmail(submission, new Date(now));
-  const result = await sendWithResend({
-    apiKey: config.resendApiKey,
-    from: config.fromAddress,
-    to: config.recipient,
-    replyTo: submission.email,
-    email,
-    idempotencyKey: `contact-${randomUUID()}`,
-  });
+  const message = { to: config.recipient, replyTo: submission.email, email };
+  const result =
+    smtp && smtpFrom
+      ? await sendWithSmtp({ ...message, smtp, from: smtpFrom })
+      : await sendWithResend({
+          ...message,
+          apiKey: resendApiKey ?? "",
+          from: fromAddress ?? "",
+          idempotencyKey: `contact-${randomUUID()}`,
+        });
 
   if (!result.ok) {
     log("failed", "provider-error", ipHash, { status: result.status, code: result.code });
