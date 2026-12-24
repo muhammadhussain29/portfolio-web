@@ -61,6 +61,6 @@ export const FOOTER_LINKS: { label: string; href: string }[] = [
   { label: "Skills", href: "/#skills" },
   { label: "Education", href: "/#education" },
   { label: "RBAC Playground", href: "/rbac-playground" },
-  { label: "Lab", href: "/lab" },
+  { label: "Games", href: "/games" },
   { label: "RSS feed", href: "/rss.xml" },
 ];

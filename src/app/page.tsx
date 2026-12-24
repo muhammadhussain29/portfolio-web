@@ -8,7 +8,7 @@ import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
 import { Skills } from "@/components/sections/Skills";
 import { Education } from "@/components/sections/Education";
 import { Contact } from "@/components/sections/Contact";
-import { LabTeaser } from "@/components/sections/LabTeaser";
+import { InteractiveTeaser } from "@/components/sections/InteractiveTeaser";
 import { PersonJsonLd } from "@/components/seo/PersonJsonLd";
 
 export default function HomePage() {
@@ -22,7 +22,7 @@ export default function HomePage() {
         <FeaturedProjects />
         <Skills />
         <Education />
-        <LabTeaser />
+        <InteractiveTeaser />
         <Contact />
       </main>
       <Footer />

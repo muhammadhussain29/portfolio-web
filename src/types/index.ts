@@ -214,10 +214,32 @@ export interface Education {
 
 /* ------------------------------------------------------------------ Blog */
 
-export type BlogCategory = "Next.js & React" | "Identity & Security" | "Engineering Practice" | "Developer Tooling";
+export type BlogCategory = 
+  | "Next.js & React"
+  | "Identity & Security"
+  | "Backend & Infrastructure"
+  | "AI & Data"
+  | "Engineering Practice"
+  | "Developer Tooling";
 
 /** Illustrative, typographic cover motifs (no stock or fake imagery). */
-export type BlogCover = "architecture" | "identity" | "keycloak" | "auth-flow" | "enterprise" | "ai-tooling";
+export type BlogCover = 
+  | "architecture"
+  | "identity"
+  | "keycloak"
+  | "auth-flow"
+  | "enterprise"
+  | "ai-tooling"
+  | "components"
+  | "design-system"
+  | "performance"
+  | "permissions"
+  | "cookies"
+  | "api"
+  | "containers"
+  | "decision-trees"
+  | "rtl"
+  | "accessibility";
 
 export interface PostHeading {
   id: string;

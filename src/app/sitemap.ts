@@ -16,7 +16,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/projects"), changeFrequency: "monthly", priority: 0.9 },
     { url: absoluteUrl("/services"), changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/rbac-playground"), changeFrequency: "monthly", priority: 0.7 },
-    { url: absoluteUrl("/lab"), changeFrequency: "monthly", priority: 0.6 },
+    { url: absoluteUrl("/games"), changeFrequency: "yearly", priority: 0.4 },
+    { url: absoluteUrl("/games/2048"), changeFrequency: "yearly", priority: 0.4 },
+    { url: absoluteUrl("/play"), changeFrequency: "yearly", priority: 0.4 },
     { url: absoluteUrl("/blog"), changeFrequency: "weekly", priority: 0.8 },
     { url: absoluteUrl("/contact"), changeFrequency: "yearly", priority: 0.7 },
     ...PROJECTS.map((project) => ({
