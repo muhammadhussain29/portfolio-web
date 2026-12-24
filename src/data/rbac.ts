@@ -1,44 +1,27 @@
-import type { Permission, Resource, RoleId } from "@/lib/rbac/policy";
+import type { Action, Permission, Resource } from "@/lib/rbac/policy";
 
 /**
- * Mock data for the RBAC playground. Everything here is fictional: the
- * people are placeholder personas and the clients are Microsoft's well-known
- * sample company names. Nothing is sent anywhere; state lives in the browser.
+ * Mock data for the RBAC playground. Everything here is fictional: people are
+ * placeholder names and nothing is sent anywhere. State lives in the browser.
  */
 
-export interface Persona {
-  role: RoleId;
-  name: string;
-  initials: string;
-  summary: string;
-}
-
-export const PERSONAS: Record<RoleId, Persona> = {
-  viewer: {
-    role: "viewer",
-    name: "Alex Morgan",
-    initials: "AM",
-    summary: "Reads invoices and the team list. Can't change anything.",
-  },
-  manager: {
-    role: "manager",
-    name: "Jordan Lee",
-    initials: "JL",
-    summary: "Runs day-to-day billing: creates, approves and exports invoices.",
-  },
-  admin: {
-    role: "admin",
-    name: "Sam Patel",
-    initials: "SP",
-    summary: "Everything a manager can do, plus deletes, roles and security settings.",
-  },
+export const RESOURCE_LABELS: Record<Resource, string> = {
+  dashboard: "Dashboard",
+  users: "Users",
+  projects: "Projects",
+  reports: "Reports",
+  content: "Content",
+  billing: "Billing",
+  settings: "Settings",
 };
 
-export const RESOURCE_LABELS: Record<Resource, string> = {
-  invoices: "Invoices",
-  team: "Team",
-  audit: "Audit log",
-  settings: "Settings",
+export const ACTION_LABELS: Record<Action, string> = {
+  create: "Create",
+  read: "Read",
+  update: "Update",
+  delete: "Delete",
+  export: "Export",
+  manage: "Manage",
 };
 
 export interface PermissionInfo {
@@ -49,52 +32,56 @@ export interface PermissionInfo {
 }
 
 export const PERMISSION_INFO: Record<Permission, PermissionInfo> = {
-  "invoices:read": { label: "View invoices", endpoint: "GET /api/invoices" },
-  "invoices:create": { label: "Create invoices", endpoint: "POST /api/invoices" },
-  "invoices:approve": { label: "Approve invoices", endpoint: "POST /api/invoices/:id/approve" },
-  "invoices:update": { label: "Mark invoices as paid", endpoint: "PATCH /api/invoices/:id" },
-  "invoices:export": { label: "Export invoices to CSV", endpoint: "GET /api/invoices/export" },
-  "invoices:delete": { label: "Delete invoices", endpoint: "DELETE /api/invoices/:id" },
-  "team:read": { label: "View team members", endpoint: "GET /api/team" },
-  "team:invite": { label: "Invite members", endpoint: "POST /api/team/invites" },
-  "team:manage": { label: "Change roles and remove members", endpoint: "PATCH /api/team/:id" },
-  "audit:read": { label: "Read the audit log", endpoint: "GET /api/audit" },
-  "settings:manage": { label: "Manage security settings", endpoint: "PUT /api/settings" },
+  "dashboard:read": { label: "Open the dashboard", endpoint: "GET /api/dashboard" },
+  "dashboard:update": { label: "Show and hide widgets", endpoint: "PATCH /api/dashboard" },
+  "dashboard:export": { label: "Export a snapshot", endpoint: "GET /api/dashboard/export" },
+  "users:create": { label: "Invite users", endpoint: "POST /api/users" },
+  "users:read": { label: "View the user list", endpoint: "GET /api/users" },
+  "users:update": { label: "Suspend and reactivate users", endpoint: "PATCH /api/users/:id" },
+  "users:delete": { label: "Remove users", endpoint: "DELETE /api/users/:id" },
+  "users:export": { label: "Export the user list", endpoint: "GET /api/users/export" },
+  "users:manage": { label: "Assign roles to users", endpoint: "PUT /api/users/:id/role" },
+  "projects:create": { label: "Create projects", endpoint: "POST /api/projects" },
+  "projects:read": { label: "View projects", endpoint: "GET /api/projects" },
+  "projects:update": { label: "Change project status", endpoint: "PATCH /api/projects/:id" },
+  "projects:delete": { label: "Delete projects", endpoint: "DELETE /api/projects/:id" },
+  "projects:export": { label: "Export projects", endpoint: "GET /api/projects/export" },
+  "projects:manage": { label: "Reassign project owners", endpoint: "PUT /api/projects/:id/owner" },
+  "reports:create": { label: "Generate reports", endpoint: "POST /api/reports" },
+  "reports:read": { label: "View reports", endpoint: "GET /api/reports" },
+  "reports:delete": { label: "Delete reports", endpoint: "DELETE /api/reports/:id" },
+  "reports:export": { label: "Download reports", endpoint: "GET /api/reports/:id/export" },
+  "reports:manage": { label: "Schedule reports", endpoint: "PUT /api/reports/:id/schedule" },
+  "content:create": { label: "Write drafts", endpoint: "POST /api/content" },
+  "content:read": { label: "Read content", endpoint: "GET /api/content" },
+  "content:update": { label: "Edit content", endpoint: "PATCH /api/content/:id" },
+  "content:delete": { label: "Delete content", endpoint: "DELETE /api/content/:id" },
+  "content:export": { label: "Export content", endpoint: "GET /api/content/export" },
+  "content:manage": { label: "Publish and hide content", endpoint: "PUT /api/content/:id/visibility" },
+  "billing:read": { label: "View invoices and plan", endpoint: "GET /api/billing" },
+  "billing:update": { label: "Mark invoices as paid", endpoint: "PATCH /api/billing/invoices/:id" },
+  "billing:export": { label: "Export invoices", endpoint: "GET /api/billing/export" },
+  "billing:manage": { label: "Change the plan", endpoint: "PUT /api/billing/plan" },
+  "settings:read": { label: "View settings", endpoint: "GET /api/settings" },
+  "settings:update": { label: "Edit general settings", endpoint: "PATCH /api/settings" },
+  "settings:manage": { label: "Change security policy", endpoint: "PUT /api/settings/security" },
 };
 
-export type InvoiceStatus = "Pending" | "Approved" | "Paid";
+/* ------------------------------------------------------------ Mock records */
 
-export interface Invoice {
-  id: string;
-  client: string;
-  amount: number;
-  status: InvoiceStatus;
-}
-
-export const INITIAL_INVOICES: Invoice[] = [
-  { id: "INV-1042", client: "Northwind Traders", amount: 4200, status: "Pending" },
-  { id: "INV-1041", client: "Contoso Ltd", amount: 12750, status: "Approved" },
-  { id: "INV-1040", client: "Fabrikam Inc", amount: 860, status: "Paid" },
-  { id: "INV-1039", client: "Tailspin Toys", amount: 3300, status: "Pending" },
-  { id: "INV-1038", client: "Adventure Works", amount: 9100, status: "Approved" },
-];
-
-/** Clients used when a new invoice is created in the demo. */
-export const NEW_INVOICE_CLIENTS = ["Wide World Importers", "Litware Inc", "Proseware Inc", "Woodgrove Bank"];
-
-export interface Member {
+export interface MockUser {
   id: string;
   name: string;
   email: string;
-  role: RoleId;
-  invited?: boolean;
+  roleId: string;
+  status: "Active" | "Suspended" | "Invited";
 }
 
-export const INITIAL_MEMBERS: Member[] = [
-  { id: "m1", name: "Sam Patel", email: "sam@example.com", role: "admin" },
-  { id: "m2", name: "Jordan Lee", email: "jordan@example.com", role: "manager" },
-  { id: "m3", name: "Alex Morgan", email: "alex@example.com", role: "viewer" },
-  { id: "m4", name: "Riley Chen", email: "riley@example.com", role: "viewer" },
+export const INITIAL_USERS: MockUser[] = [
+  { id: "u1", name: "Sam Patel", email: "sam@example.com", roleId: "admin", status: "Active" },
+  { id: "u2", name: "Jordan Lee", email: "jordan@example.com", roleId: "editor", status: "Active" },
+  { id: "u3", name: "Alex Morgan", email: "alex@example.com", roleId: "viewer", status: "Active" },
+  { id: "u4", name: "Riley Chen", email: "riley@example.com", roleId: "custom", status: "Suspended" },
 ];
 
 export const INVITE_CANDIDATES = [
@@ -103,13 +90,85 @@ export const INVITE_CANDIDATES = [
   { name: "Morgan Diaz", email: "morgan@example.com" },
 ];
 
-export interface SecuritySettings {
-  requireMfa: boolean;
-  enforceSso: boolean;
-  sessionHours: 1 | 8 | 24;
+export const PROJECT_STATUSES = ["Planned", "Active", "Done"] as const;
+export type MockProjectStatus = (typeof PROJECT_STATUSES)[number];
+
+export interface MockProject {
+  id: string;
+  name: string;
+  owner: string;
+  status: MockProjectStatus;
 }
 
-export const INITIAL_SETTINGS: SecuritySettings = { requireMfa: true, enforceSso: false, sessionHours: 8 };
+export const PROJECT_OWNERS = ["Sam Patel", "Jordan Lee", "Alex Morgan"];
+
+export const INITIAL_PROJECTS: MockProject[] = [
+  { id: "p1", name: "Customer portal", owner: "Jordan Lee", status: "Active" },
+  { id: "p2", name: "Billing migration", owner: "Sam Patel", status: "Planned" },
+  { id: "p3", name: "Help centre", owner: "Alex Morgan", status: "Done" },
+];
+
+export const NEW_PROJECT_NAMES = ["Mobile onboarding", "Search rebuild", "Partner API", "Status page"];
+
+export interface MockReport {
+  id: string;
+  name: string;
+  rows: number;
+  schedule: "Off" | "Weekly";
+}
+
+export const INITIAL_REPORTS: MockReport[] = [
+  { id: "r1", name: "Sign-ins by role", rows: 128, schedule: "Weekly" },
+  { id: "r2", name: "Permission changes", rows: 42, schedule: "Off" },
+];
+
+export const NEW_REPORT_NAMES = ["Inactive accounts", "Project throughput", "Content reviews"];
+
+export interface MockContent {
+  id: string;
+  title: string;
+  status: "Draft" | "Published" | "Hidden";
+  revision: number;
+}
+
+export const INITIAL_CONTENT: MockContent[] = [
+  { id: "c1", title: "Getting started guide", status: "Published", revision: 4 },
+  { id: "c2", title: "Release notes", status: "Draft", revision: 2 },
+  { id: "c3", title: "Community comment #118", status: "Published", revision: 1 },
+];
+
+export const NEW_CONTENT_TITLES = ["Security FAQ", "Migration checklist", "Keyboard shortcuts"];
+
+export interface MockInvoice {
+  id: string;
+  amount: number;
+  status: "Due" | "Paid";
+}
+
+export const INITIAL_INVOICES: MockInvoice[] = [
+  { id: "INV-1042", amount: 4200, status: "Due" },
+  { id: "INV-1041", amount: 4200, status: "Paid" },
+  { id: "INV-1040", amount: 3900, status: "Paid" },
+];
+
+export const PLANS = ["Starter", "Team", "Enterprise"] as const;
+export type MockPlan = (typeof PLANS)[number];
+
+export interface MockSettings {
+  workspace: string;
+  weeklyDigest: boolean;
+  requireMfa: boolean;
+  enforceSso: boolean;
+  sessionHours: number;
+}
+
+export const INITIAL_SETTINGS: MockSettings = {
+  workspace: "Northwind",
+  weeklyDigest: true,
+  requireMfa: true,
+  enforceSso: false,
+  sessionHours: 8,
+};
 
 /** Short explanations shown beside the playground. */
 export const RBAC_CONCEPTS = [
@@ -122,8 +181,8 @@ export const RBAC_CONCEPTS = [
     body: "Nothing is allowed unless a role grants it. A missing rule means no access, never accidental access.",
   },
   {
-    title: "Least privilege",
-    body: "Each role gets only what the job needs. Viewers read; only admins delete or change who can do what.",
+    title: "Inheritance has a cost",
+    body: "Give Viewer a permission and every role built on it gets it too. That saves work, and it is how access quietly spreads.",
   },
   {
     title: "The server has the final say",

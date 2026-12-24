@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { PERMISSION_INFO, PERSONAS } from "@/data/rbac";
-import { can, effectivePermissions, type Permission, type RoleId } from "@/lib/rbac/policy";
+import { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
+import { PERMISSION_INFO } from "@/data/rbac";
+import { can as roleCan, resolveRole, type Permission, type Role } from "@/lib/rbac/policy";
+import { INITIAL_ROLES_STATE, rolesReducer, type RolesAction } from "@/lib/rbac/roles";
 
 /**
  * How the interface treats a permission the current role lacks:
@@ -14,8 +15,8 @@ export type EnforcementMode = "hide" | "disable" | "off";
 
 export interface Decision {
   id: number;
-  time: string;
-  role: RoleId;
+  /** Copied at decision time: the role may be renamed or deleted later. */
+  roleName: string;
   permission: Permission;
   allowed: boolean;
   /** Where the request was stopped or let through. */
@@ -23,16 +24,16 @@ export interface Decision {
 }
 
 export interface ApiResponse {
-  id: number;
   status: 200 | 403;
-  endpoint: string;
-  message: string;
+  permission: Permission;
   blockedInUi: boolean;
 }
 
 interface RbacContextValue {
-  role: RoleId;
-  setRole: (role: RoleId) => void;
+  roles: readonly Role[];
+  /** The role the console is signed in as; also the role being edited. */
+  role: Role;
+  dispatch: Dispatch<RolesAction>;
   mode: EnforcementMode;
   setMode: (mode: EnforcementMode) => void;
   can: (permission: Permission) => boolean;
@@ -44,10 +45,9 @@ interface RbacContextValue {
   attempt: (permission: Permission, action?: () => void) => boolean;
   decisions: Decision[];
   lastResponse: ApiResponse | null;
-  /** Permissions whose state changed with the last role switch. */
+  /** Permissions the active role gained or lost with the last change. */
   changed: ReadonlySet<Permission>;
-  /** Increments on every role switch; used to replay highlight animations. */
-  roleVersion: number;
+  version: number;
   clearLog: () => void;
 }
 
@@ -55,84 +55,59 @@ const RbacContext = createContext<RbacContextValue | null>(null);
 
 const MAX_DECISIONS = 30;
 
-function timeNow(): string {
-  return new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-}
-
-export function RbacProvider({ children, initialRole = "manager" }: { children: ReactNode; initialRole?: RoleId }) {
-  const [role, setRoleState] = useState<RoleId>(initialRole);
+export function RbacProvider({ children }: { children: ReactNode }) {
+  const [state, dispatchRoles] = useReducer(rolesReducer, INITIAL_ROLES_STATE);
   const [mode, setMode] = useState<EnforcementMode>("disable");
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [lastResponse, setLastResponse] = useState<ApiResponse | null>(null);
-  const [changed, setChanged] = useState<ReadonlySet<Permission>>(new Set());
-  const [roleVersion, setRoleVersion] = useState(0);
   const nextId = useRef(1);
+  const { roles, activeId, changed, version } = state;
+  const role = resolveRole(roles, activeId);
 
-  const setRole = useCallback(
-    (next: RoleId) => {
-      if (next === role) return;
-      const before = effectivePermissions(role);
-      const after = effectivePermissions(next);
-      const diff = new Set<Permission>();
-      for (const permission of before) if (!after.has(permission)) diff.add(permission);
-      for (const permission of after) if (!before.has(permission)) diff.add(permission);
-      setChanged(diff);
-      setRoleVersion((version) => version + 1);
-      setRoleState(next);
-      setLastResponse(null);
-    },
-    [role],
-  );
+  const dispatch = useCallback((action: RolesAction) => {
+    dispatchRoles(action);
+    // A response belongs to the role that made the request.
+    if (action.type !== "toggle" && action.type !== "set-resource" && action.type !== "rename") setLastResponse(null);
+  }, []);
 
   const attempt = useCallback(
     (permission: Permission, action?: () => void) => {
-      const allowed = can(role, permission);
+      const allowed = roleCan(roles, role.id, permission);
       const blockedInUi = !allowed && mode !== "off";
-      const id = nextId.current++;
-      const { endpoint, label } = PERMISSION_INFO[permission];
-
-      setDecisions((list) =>
-        [{ id, time: timeNow(), role, permission, allowed, enforcedBy: blockedInUi ? "ui" : "api" } as Decision].concat(list).slice(0, MAX_DECISIONS),
-      );
-
-      if (allowed) {
-        setLastResponse({ id, status: 200, endpoint, message: `${label}: allowed for ${PERSONAS[role].name}.`, blockedInUi: false });
-        action?.();
-        return true;
-      }
-
-      setLastResponse({
-        id,
-        status: 403,
-        endpoint,
-        message: blockedInUi
-          ? `Blocked in the interface. The ${role} role doesn't include ${permission}, so no request was sent.`
-          : `The UI let this through, but the API refused it: the ${role} role doesn't include ${permission}.`,
-        blockedInUi,
-      });
-      return false;
+      const decision: Decision = {
+        id: nextId.current++,
+        roleName: role.name,
+        permission,
+        allowed,
+        enforcedBy: blockedInUi ? "ui" : "api",
+      };
+      setDecisions((list) => [decision, ...list].slice(0, MAX_DECISIONS));
+      setLastResponse({ status: allowed ? 200 : 403, permission, blockedInUi });
+      if (allowed) action?.();
+      return allowed;
     },
-    [role, mode],
+    [roles, role, mode],
   );
 
   const value = useMemo<RbacContextValue>(
     () => ({
+      roles,
       role,
-      setRole,
+      dispatch,
       mode,
       setMode,
-      can: (permission) => can(role, permission),
+      can: (permission) => roleCan(roles, role.id, permission),
       attempt,
       decisions,
       lastResponse,
       changed,
-      roleVersion,
+      version,
       clearLog: () => {
         setDecisions([]);
         setLastResponse(null);
       },
     }),
-    [role, setRole, mode, attempt, decisions, lastResponse, changed, roleVersion],
+    [roles, role, dispatch, mode, attempt, decisions, lastResponse, changed, version],
   );
 
   return <RbacContext.Provider value={value}>{children}</RbacContext.Provider>;
@@ -145,11 +120,20 @@ export function useRbac(): RbacContextValue {
 }
 
 /**
- * Class that briefly highlights an element whose permission changed with the
- * last role switch. Alternating names restart the animation on every switch.
+ * Class that briefly highlights an element whose permission just changed for
+ * the active role. Alternating names restart the animation on every change.
  */
 export function useFlashClass(permission: Permission): string {
-  const { changed, roleVersion } = useRbac();
+  const { changed, version } = useRbac();
   if (!changed.has(permission)) return "";
-  return roleVersion % 2 === 0 ? "rbac-flash-a" : "rbac-flash-b";
+  return version % 2 === 0 ? "rbac-flash-a" : "rbac-flash-b";
+}
+
+/** Endpoint and plain-language message for a response, shared by the console and its status bar. */
+export function describeResponse(response: ApiResponse, role: Role): string {
+  const { label } = PERMISSION_INFO[response.permission];
+  if (response.status === 200) return `${label}: allowed for ${role.name}.`;
+  return response.blockedInUi
+    ? `Blocked in the interface. ${role.name} doesn't include ${response.permission}, so no request was sent.`
+    : `The UI let this through, but the API refused it: ${role.name} doesn't include ${response.permission}.`;
 }

@@ -11,13 +11,13 @@ import { RBAC_CONCEPTS } from "@/data/rbac";
 import { pageMetadata } from "@/lib/seo";
 
 const DESCRIPTION =
-  "An interactive role-based access control demo: switch between Viewer, Manager and Admin and watch navigation, actions and table operations follow one permission policy.";
+  "An interactive role-based access control demo: edit eight roles or create your own, and watch a mock admin console enforce every permission you change.";
 
 export const metadata = pageMetadata({
   title: "RBAC Playground",
   description: DESCRIPTION,
   path: "/rbac-playground",
-  keywords: ["RBAC", "role-based access control", "permissions", "authorization", "access control demo"],
+  keywords: ["RBAC", "role-based access control", "permission matrix", "custom roles", "IAM", "access control demo"],
 });
 
 export default function RbacPlaygroundPage() {
@@ -37,16 +37,17 @@ export default function RbacPlaygroundPage() {
               Access control you can <Accent>poke at.</Accent>
             </>
           }
-          description="Sign in as a Viewer, Manager or Admin and use a mock billing console. Every button, menu item and table action follows one permission policy. Turn off UI checks to see why the server must always have the final say."
+          description="Pick a role, change what it can do, and use the console as that role. Every menu item, button and table action follows the policy you just edited. Turn off UI checks to see why the server must always have the final say."
           className="pb-10 sm:pb-12"
         />
 
-        <Container className="pb-16 sm:pb-20">
+        {/* Wider than the reading column: the editor and console sit side by side. */}
+        <div className="mx-auto w-full max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20">
           <RbacPlayground />
           <p className="mt-4 text-xs text-muted">
-            All people, companies and amounts are fictional. The demo runs entirely in your browser and sends nothing.
+            All people, companies and amounts are fictional. The demo runs entirely in your browser, sends nothing and starts fresh when you reload.
           </p>
-        </Container>
+        </div>
 
         <section aria-labelledby="rbac-concepts-title" className="border-t border-border bg-surface-muted/40 py-16 sm:py-20">
           <Container>
@@ -60,6 +61,13 @@ export default function RbacPlaygroundPage() {
                   Engineer. These are the rules I work by.
                 </p>
                 <div className="mt-6 flex flex-col items-start gap-2.5 text-sm">
+                  <Link
+                    href="/blog/rbac-roles-permissions-permission-matrices"
+                    className="group inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-4 hover:text-accent hover:underline"
+                  >
+                    Read: designing roles and permission matrices
+                    <ArrowRight aria-hidden className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  </Link>
                   <Link
                     href="/blog/understanding-iam-rbac-sso-mfa"
                     className="group inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-4 hover:text-accent hover:underline"
