@@ -143,7 +143,7 @@ export function Hero() {
                 </span>
               ))}
               <div
-                className="depth-layer absolute -bottom-36 -left-4 hidden sm:block lg:-left-10"
+                className="depth-layer absolute -bottom-36 -left-4 hidden sm:block lg:left-2"
                 style={cssVars({ "--z": "70px" })}
               >
                 <AccessMatrix className="motion-float" />

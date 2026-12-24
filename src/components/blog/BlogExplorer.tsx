@@ -122,7 +122,7 @@ export function BlogExplorer({ posts, categories, tags, pageSize, featuredSlug }
                 setVisible(pageSize);
               }}
               className={cn(
-                "rounded-full border px-2.5 py-1 font-mono text-[0.72rem] leading-none transition-colors duration-200 focus-visible:ring-4 focus-visible:ring-accent-soft focus-visible:outline-none",
+                "min-h-6 rounded-full border px-2.5 py-1 font-mono pointer-coarse:min-h-9 pointer-coarse:px-3.5 text-[0.72rem] leading-none transition-colors duration-200 focus-visible:ring-4 focus-visible:ring-accent-soft focus-visible:outline-none",
                 tag === name
                   ? "border-accent/40 bg-accent-soft text-accent"
                   : "border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
@@ -144,7 +144,7 @@ export function BlogExplorer({ posts, categories, tags, pageSize, featuredSlug }
           <button
             type="button"
             onClick={reset}
-            className="text-sm font-medium text-foreground underline-offset-4 hover:text-accent hover:underline"
+            className="min-h-6 text-sm font-medium text-foreground underline-offset-4 pointer-coarse:min-h-9 hover:text-accent hover:underline"
           >
             Clear filters
           </button>

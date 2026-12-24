@@ -1,3 +1,4 @@
+import { GAMES } from "@/data/games";
 import type {
   Answer,
   AnswerBlock,
@@ -196,7 +197,7 @@ const INTENTS = {
   services: ["service", "services", "offer", "offers", "help", "freelancing", "pricing", "price", "prices", "cost", "costs", "rate", "rates", "budget", "quote", "charge", "charges", "hourly"],
   projects: ["project", "projects", "built", "build", "portfolio", "case study", "case studies", "work samples", "showcase", "recommend", "suggest", "best", "favorite", "favourite", "examples", "show me"],
   ai: ["ai", "ml", "machine learning", "artificial intelligence", "fraud", "fraud detection", "model", "data science"],
-  demo: ["playground", "demo", "demos", "game", "games", "play", "fun", "racing", "puzzle", "2048"],
+  demo: ["playground", "demo", "demos", "game", "games", "play", "fun", "racing", "puzzle", "2048", "memory match", "memory game", "reaction test", "reaction time", "tic tac toe", "tictactoe"],
   blog: ["blog", "article", "articles", "post", "posts", "writing", "written", "read"],
   intro: ["who is", "interests", "interested in", "focus", "specialise", "specialize", "speciality", "passionate", "about you", "about yourself", "yourself", "about him", "about muhammad", "introduce", "introduction", "summary", "overview", "bio", "himself", "muhammad", "hussain"],
 } as const;
@@ -786,8 +787,7 @@ function answerDemos(): Answer {
         type: "list",
         items: [
           { title: "RBAC Playground", detail: "Create roles, edit a permission matrix and watch a mock admin console enforce it.", href: "/rbac-playground" },
-          { title: "2048", detail: "The number puzzle. Slide tiles, join matching numbers, with undo and a saved best score.", href: "/games/2048" },
-          { title: "M9 Night Run", detail: "A small arcade racer for a short break. Dodge trucks, collect chai, drive until sunrise.", href: "/play" },
+          ...GAMES.map((game) => ({ title: game.name, detail: game.summary, href: game.href })),
         ],
       },
     ],

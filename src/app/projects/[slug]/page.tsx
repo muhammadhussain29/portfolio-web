@@ -351,7 +351,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                           href={`#${section.id}`}
                           className="group flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                         >
-                          <span className="font-mono text-[0.65rem] text-muted/70 group-hover:text-accent">
+                          <span className="font-mono text-[0.65rem] text-muted group-hover:text-accent">
                             {String(i + 1).padStart(2, "0")}
                           </span>
                           {section.title}

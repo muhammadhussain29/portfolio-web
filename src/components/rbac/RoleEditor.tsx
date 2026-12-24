@@ -235,7 +235,7 @@ export function RoleEditor() {
                     <button
                       type="button"
                       onClick={() => dispatch({ type: "set-resource", id: role.id, resource, granted: !allOn })}
-                      className="rounded text-xs text-muted underline-offset-2 hover:text-foreground hover:underline sm:block"
+                      className="min-h-6 pointer-coarse:-my-2 pointer-coarse:min-h-9 rounded text-xs text-muted underline-offset-2 hover:text-foreground hover:underline sm:block"
                     >
                       {allOn ? "Clear" : "Allow all"}
                       <span className="sr-only"> {RESOURCE_LABELS[resource]} permissions</span>
