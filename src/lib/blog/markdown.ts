@@ -15,7 +15,7 @@ import type { PostHeading } from "@/types";
 const LIGHT_THEME = "github-light-high-contrast"; // every token meets WCAG AA on its background
 const DARK_THEME = "github-dark-default";
 
-const LANGUAGES = ["typescript", "tsx", "javascript", "jsx", "json", "bash", "http", "yaml", "diff", "ini"] as const;
+const LANGUAGES = ["typescript", "tsx", "javascript", "jsx", "json", "bash", "http", "yaml", "diff", "ini", "python", "docker", "css", "html", "sql"] as const;
 
 const LANGUAGE_ALIASES: Record<string, string> = {
   ts: "typescript",
@@ -26,6 +26,8 @@ const LANGUAGE_ALIASES: Record<string, string> = {
   env: "ini",
   dotenv: "ini",
   yml: "yaml",
+  py: "python",
+  dockerfile: "docker",
 };
 
 const LANGUAGE_LABELS: Record<string, string> = {
@@ -39,6 +41,11 @@ const LANGUAGE_LABELS: Record<string, string> = {
   yaml: "YAML",
   diff: "Diff",
   ini: ".env",
+  python: "Python",
+  docker: "Dockerfile",
+  css: "CSS",
+  html: "HTML",
+  sql: "SQL",
   text: "Text",
 };
 
