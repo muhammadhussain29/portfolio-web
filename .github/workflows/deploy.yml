@@ -1,0 +1,111 @@
+name: Check and deploy
+
+# Runs only for main. Pull requests and other branches never reach the server.
+on:
+  push:
+    branches: [main]
+  # Lets the owner redeploy from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://hussainportfolio.teamtrio.online
+
+jobs:
+  check:
+    name: Types, lint and build
+    if: github.repository == 'muhammadhussain29/portfolio-web' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reads the pnpm version from package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check types
+        run: pnpm exec next typegen && pnpm exec tsc --noEmit
+      - run: pnpm lint
+      # Proves that the commit builds. The server makes its own build with its own settings.
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ env.SITE_URL }}
+
+  deploy:
+    name: Deploy to the server
+    needs: check
+    # Off until the repository variable DEPLOY_ENABLED is "true".
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # One deployment at a time. A running one is never cancelled halfway.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Check that every secret is set
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+          SERVER_DEPLOY_PATH: ${{ secrets.SERVER_DEPLOY_PATH }}
+        run: |
+          missing=0
+          for name in SERVER_HOST SERVER_USER SERVER_SSH_KEY SERVER_KNOWN_HOSTS SERVER_DEPLOY_PATH; do
+            if [ -z "${!name}" ]; then echo "::error::The secret $name is not set"; missing=1; fi
+          done
+          exit "$missing"
+
+      - name: Prepare SSH
+        env:
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SERVER_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$SERVER_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+
+      - name: Build and activate on the server
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_DEPLOY_PATH: ${{ secrets.SERVER_DEPLOY_PATH }}
+        run: |
+          printf -v remote '%q %q' "$SERVER_DEPLOY_PATH/deploy.sh" "$GITHUB_SHA"
+          ssh -i ~/.ssh/deploy_key -p "${SERVER_PORT:-22}" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 \
+            -- "$SERVER_USER@$SERVER_HOST" "$remote"
+
+      - name: Check the public site
+        run: |
+          for attempt in $(seq 1 12); do
+            served="$(curl -fsS --max-time 10 "$SITE_URL/version.txt?run=$GITHUB_RUN_ID-$attempt" || true)"
+            if [ "$served" = "$GITHUB_SHA" ] && curl -fsS --max-time 15 -o /dev/null "$SITE_URL/"; then
+              echo "$SITE_URL serves $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$SITE_URL does not serve this commit"
+          exit 1
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
+
+      - name: Report
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+        run: echo "Deployment of \`${GITHUB_SHA:0:7}\` to $SITE_URL finished with **$RESULT**." >> "$GITHUB_STEP_SUMMARY"
