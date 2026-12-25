@@ -146,6 +146,37 @@
   }
 }
 
+/* Load balancer visual: a request takes a fifth of the 9 s loop; server-2 is up in the second half. */
+@keyframes lb-request {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  1%,
+  19% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes lb-recover {
+  0%,
+  47% {
+    opacity: 0;
+  }
+  50%,
+  97% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes marquee {
   to {
     transform: translate3d(-50%, 0, 0);
@@ -343,6 +374,14 @@
 
   .motion-scan {
     animation: var(--animate-scan);
+  }
+
+  .motion-lb-request {
+    animation: lb-request 9s linear infinite;
+  }
+
+  .motion-lb-recover {
+    animation: lb-recover 9s linear infinite;
   }
 
   .motion-marquee {

@@ -15,17 +15,17 @@ import {
   ScanLine,
   ShoppingBag,
   Sun,
-  Timer,
   Truck,
   Wind,
 } from "lucide-react";
 import type { ProjectVisualKind } from "@/types";
 import { cn } from "@/utils/cn";
 import { cssVars, delay } from "@/utils/style";
+import { LiveTimer } from "./LiveTimer";
 
 /**
  * Abstract, illustrative motifs for each project — deliberately not mock
- * screenshots. Pure CSS/SVG, animated only when motion is allowed.
+ * screenshots. CSS and SVG (plus one live clock), animated only when motion is allowed.
  */
 export function ProjectVisual({ kind, className }: { kind: ProjectVisualKind; className?: string }) {
   return (
@@ -40,6 +40,7 @@ export function ProjectVisual({ kind, className }: { kind: ProjectVisualKind; cl
       <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_70%_20%,var(--accent-soft),transparent_70%)]" />
       {kind === "trade-in" && <TradeInVisual />}
       {kind === "time-tracking" && <TimeTrackingVisual />}
+      {kind === "load-balancer" && <LoadBalancerVisual />}
       {kind === "marquee" && <MarqueeVisual />}
       {kind === "scroll-pin" && <ScrollPinVisual />}
       {kind === "notes" && <NotesVisual />}
@@ -48,6 +49,63 @@ export function ProjectVisual({ kind, className }: { kind: ProjectVisualKind; cl
       {kind === "morph" && <MorphVisual />}
       {kind === "portal" && <PortalVisual />}
       {kind === "attendance" && <AttendanceVisual />}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ Nexus */
+
+/** One loop of the scene, in seconds. Also the duration of the `lb-*` animations in globals.css. */
+const LB_LOOP = 9;
+const BACKEND_Y = [30, 80, 130];
+
+const linkTo = (server: number) => `M154 80C188 80 186 ${BACKEND_Y[server]} 218 ${BACKEND_Y[server]}`;
+
+/**
+ * Which backend each request goes to, one every 0.75 s. server-2 (index 1) is down for the
+ * first half of the loop, so it only gets requests that arrive after it has recovered.
+ */
+const REQUESTS = [0, 2, 0, 2, 0, 1, 2, 0, 1, 2, 0, 2];
+
+function LoadBalancerVisual() {
+  return (
+    <div className="relative flex h-full items-center justify-center p-5">
+      <svg viewBox="0 0 320 160" className="h-full max-h-56 w-full" fill="none" strokeWidth={1.5} strokeLinecap="round">
+        <path d="M14 80h84" className="stroke-foreground/30" />
+        <path d={linkTo(0)} className="stroke-[color-mix(in_srgb,var(--accent)_45%,var(--surface-muted))]" />
+        <path d={linkTo(1)} className="stroke-border-strong" strokeDasharray="3 6" />
+        <path d={linkTo(1)} className="motion-lb-recover stroke-[color-mix(in_srgb,var(--accent)_45%,var(--surface-muted))] opacity-0" />
+        <path d={linkTo(2)} className="stroke-[color-mix(in_srgb,var(--accent)_45%,var(--surface-muted))]" />
+
+        {/* Requests travel under the balancer and into a backend; three still dots without motion. */}
+        {REQUESTS.map((server, i) => (
+          <circle
+            key={i}
+            r={3.5}
+            className="motion-lb-request fill-accent motion-reduce:hidden"
+            style={{
+              offsetPath: `path("M14 80H154${linkTo(server).slice("M154 80".length)}H232")`,
+              animationDelay: `${(i * LB_LOOP) / REQUESTS.length - LB_LOOP}s`,
+            }}
+          />
+        ))}
+        {[20, 44, 68].map((x) => (
+          <circle key={x} cx={x} cy={80} r={3.5} className="hidden fill-accent motion-reduce:block" />
+        ))}
+
+        {BACKEND_Y.map((y, i) => (
+          <g key={y}>
+            <rect x={218} y={y - 16} width={88} height={32} rx={9} className="fill-surface stroke-border" />
+            <circle cx={233} cy={y} r={3.5} className={i === 1 ? "fill-[#f43f5e]" : "fill-[#10b981]"} />
+            {i === 1 ? <circle cx={233} cy={y} r={3.5} className="motion-lb-recover fill-[#10b981] opacity-0" /> : null}
+            <text x={244} y={y + 3.5} className="fill-muted-foreground font-mono text-[10px]" stroke="none">
+              server-{i + 1}
+            </text>
+          </g>
+        ))}
+        <rect x={98} y={52} width={56} height={56} rx={16} className="fill-surface stroke-accent" />
+        <path d="M112 80h10m0 0 14-12m-14 12h16m-16 0 14 12" className="stroke-accent" strokeWidth={2} />
+      </svg>
     </div>
   );
 }
@@ -365,29 +423,7 @@ const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 function TimeTrackingVisual() {
   return (
     <div className="relative grid h-full grid-cols-[auto_1fr] items-center gap-5 p-6 sm:gap-7 sm:p-8">
-      {/* Timer ring */}
-      <div className="relative flex size-28 items-center justify-center sm:size-32">
-        <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-strong)" strokeWidth="6" />
-          <circle
-            cx="60"
-            cy="60"
-            r="52"
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeDasharray="327"
-            strokeDashoffset="96"
-          />
-        </svg>
-        <div className="flex flex-col items-center">
-          <Timer className="size-4 text-accent" />
-          <span className="mt-1 font-mono text-sm font-semibold text-foreground">
-            02:14<span className="motion-blink">:</span>36
-          </span>
-        </div>
-      </div>
+      <LiveTimer />
 
       {/* Weekly bars */}
       <div className="flex h-full flex-col justify-center gap-3">
