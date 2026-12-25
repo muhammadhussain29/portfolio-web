@@ -1,15 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight, Flag, Zap } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Board } from "@/components/game-2048/Board";
 import { Container } from "@/components/ui/Container";
+import { LudoBoard, TokenArt } from "@/components/games/ludo/art";
 import { CardArt } from "@/components/games/memory-match/CardArt";
 import { MarkArt } from "@/components/games/tic-tac-toe/MarkArt";
 import { GAMES, type GameSlug } from "@/data/games";
 import type { Tile } from "@/lib/game-2048/engine";
+import { spotOf, type Colour } from "@/lib/games/ludo";
 import type { CardSymbol } from "@/lib/games/memory-match";
 import type { Cells } from "@/lib/games/tic-tac-toe";
 import { cn } from "@/utils/cn";
@@ -17,9 +19,9 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Games",
-  description: "Five small browser games for a short break: an arcade racer, 2048, a memory game, a reaction test and Tic Tac Toe. No sign-up, nothing to install.",
+  description: "Eight small browser games for a short break: an arcade racer, Ludo, 2048, Snake, Minesweeper, a memory game, a reaction test and Tic Tac Toe. No sign-up, nothing to install.",
   path: "/games",
-  keywords: ["browser games", "2048", "arcade racing game", "memory game", "reaction time test", "tic tac toe"],
+  keywords: ["browser games", "2048", "arcade racing game", "memory game", "reaction time test", "tic tac toe", "ludo", "snake", "minesweeper"],
 });
 
 const PREVIEW_ROWS = [
@@ -40,6 +42,25 @@ const PREVIEW_CARDS: { symbol: CardSymbol; up: boolean }[] = [
   { symbol: "Chai", up: true },
 ];
 
+const PREVIEW_TOKENS: { colour: Colour; step: number; token: number }[] = [
+  { colour: "red", step: -1, token: 0 },
+  { colour: "red", step: 20, token: 1 },
+  { colour: "red", step: 53, token: 2 },
+  { colour: "red", step: 8, token: 3 },
+  { colour: "green", step: -1, token: 0 },
+  { colour: "green", step: -1, token: 3 },
+  { colour: "green", step: 16, token: 1 },
+  { colour: "yellow", step: -1, token: 1 },
+  { colour: "yellow", step: 4, token: 2 },
+  { colour: "yellow", step: 33, token: 0 },
+  { colour: "blue", step: -1, token: 0 },
+  { colour: "blue", step: -1, token: 2 },
+  { colour: "blue", step: 30, token: 1 },
+];
+
+/** Rows of a small field: digits are open cells, F a flag, # closed. */
+const PREVIEW_MINES = ["1F#1", "1221", "0011", "001#"];
+
 const PREVIEW_MARKS: Cells = ["X", "O", null, "O", "X", null, null, null, "X"];
 
 const zoom = "transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none";
@@ -49,7 +70,57 @@ const stage = "flex size-full items-center justify-center bg-accent-soft";
 function Preview({ slug }: { slug: GameSlug }) {
   switch (slug) {
     case "night-run":
-      return <Image src="/games/night-run.jpg" alt="" loading="eager" width={1280} height={960} sizes="(min-width: 1024px) 36rem, 100vw" className={cn("size-full object-cover", zoom)} />;
+      return <Image src="/games/m9-night-run.jpg" alt="" loading="eager" width={1280} height={960} sizes="(min-width: 1024px) 36rem, 100vw" className={cn("size-full object-cover", zoom)} />;
+    case "ludo":
+      return (
+        <div aria-hidden className={stage}>
+          <div className={cn("relative aspect-square h-[88%] overflow-hidden rounded-2xl border border-border", zoom)}>
+            <LudoBoard />
+            {PREVIEW_TOKENS.map(({ colour, step, token }) => {
+              const [row, col] = spotOf(colour, step, token);
+              return (
+                <span key={`${colour}${token}`} className="absolute size-[6.6%] -translate-1/2" style={{ left: `${((col + 0.5) / 15) * 100}%`, top: `${((row + 0.5) / 15) * 100}%` }}>
+                  <TokenArt colour={colour} className="size-full" />
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      );
+    case "snake":
+      return (
+        <div aria-hidden className="flex size-full items-center justify-center bg-[#0f4a43]">
+          <svg viewBox="0 0 120 90" fill="none" strokeLinecap="round" strokeLinejoin="round" className={cn("size-full", zoom)}>
+            <path d="M12 70H42V42H72V62H88" stroke="#f5b81c" strokeWidth="10" />
+            <path d="M12 70H42V42H72V62H88" stroke="#d8413a" strokeWidth="10" strokeLinecap="butt" strokeDasharray="2.4 11" strokeDashoffset="-7" />
+            <ellipse cx="90" cy="62" rx="7.5" ry="6.4" fill="#f5b81c" />
+            <circle cx="92.5" cy="59" r="2" fill="#fffdf5" />
+            <circle cx="92.5" cy="65" r="2" fill="#fffdf5" />
+            <circle cx="93.2" cy="59" r="1" fill="#1c1420" />
+            <circle cx="93.2" cy="65" r="1" fill="#1c1420" />
+            <g transform="translate(96 28) rotate(-28)">
+              <ellipse rx="6" ry="7.4" fill="#ffa62b" />
+              <ellipse cx="2.2" rx="3" ry="5.4" fill="#e24a33" opacity="0.55" />
+              <ellipse cx="3.4" cy="-7.6" rx="3.8" ry="1.5" fill="#7fce62" transform="rotate(-20 3.4 -7.6)" />
+            </g>
+          </svg>
+        </div>
+      );
+    case "minesweeper":
+      return (
+        <div aria-hidden className={stage}>
+          <div className={cn("grid aspect-square h-[72%] grid-cols-4 grid-rows-4 gap-1", zoom)}>
+            {PREVIEW_MINES.flatMap((row) => [...row]).map((cell, index) => (
+              <span
+                key={index}
+                className={cn("flex items-center justify-center rounded-lg text-xl font-bold", /\d/.test(cell) ? "bg-surface text-accent" : "bg-linear-to-b from-[#6a62ea] to-[#4a42c4] text-white")}
+              >
+                {cell === "F" ? <Flag className="size-1/2 fill-[#ffcf3f] text-[#ffcf3f]" /> : cell === "0" || cell === "#" ? null : cell}
+              </span>
+            ))}
+          </div>
+        </div>
+      );
     case "2048":
       return (
         <div className={stage}>
@@ -105,17 +176,17 @@ export default function GamesPage() {
             ]}
           />
           <h1 className="mt-6 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">Games</h1>
-          <p className="mt-3 max-w-xl leading-relaxed text-muted">Five small games for a short break. Everything runs in your browser, and your scores stay there.</p>
+          <p className="mt-3 max-w-xl leading-relaxed text-muted">Eight small games for a short break. Everything runs in your browser, and your scores stay there.</p>
 
           <ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-6">
             {GAMES.map((game, index) => (
-              // Two wide cards, then a row of three. On tablets the last card fills its row.
-              <li key={game.slug} className={cn(index < 2 ? "lg:col-span-3" : "lg:col-span-2", index === GAMES.length - 1 && "sm:max-lg:col-span-2")}>
+              // Two wide cards, then rows of three.
+              <li key={game.slug} className={index < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
                 <Link
                   href={game.href}
                   className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface transition-colors duration-200 hover:border-border-strong"
                 >
-                  <div className={cn("overflow-hidden border-b border-border", index === GAMES.length - 1 ? "aspect-4/3 sm:max-lg:aspect-[8/3]" : "aspect-4/3")}>
+                  <div className="aspect-4/3 overflow-hidden border-b border-border">
                     <Preview slug={game.slug} />
                   </div>
                   <div className="flex flex-1 flex-col p-6">

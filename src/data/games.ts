@@ -1,4 +1,4 @@
-export type GameSlug = "night-run" | "2048" | "memory-match" | "reaction-test" | "tic-tac-toe";
+export type GameSlug = "night-run" | "ludo" | "2048" | "snake" | "minesweeper" | "memory-match" | "reaction-test" | "tic-tac-toe";
 
 export interface GameEntry {
   slug: GameSlug;
@@ -23,12 +23,36 @@ export const GAMES: GameEntry[] = [
     controls: "Arrow keys or tap to steer",
   },
   {
+    slug: "ludo",
+    name: "Ludo",
+    href: "/games/ludo",
+    kind: "Board game",
+    summary: "Race four tokens home against the computer, or with up to four friends on the same screen.",
+    controls: "Click, tap or keyboard",
+  },
+  {
     slug: "2048",
     name: "2048",
     href: "/games/2048",
     kind: "Number puzzle",
     summary: "Slide the tiles, join matching numbers and work your way up to 2048. No timer, and you can undo.",
     controls: "Arrow keys or swipe",
+  },
+  {
+    slug: "snake",
+    name: "Snake",
+    href: "/games/snake",
+    kind: "Arcade classic",
+    summary: "Eat mangoes, grow longer and stay off the walls. Three speeds.",
+    controls: "Arrow keys or swipe",
+  },
+  {
+    slug: "minesweeper",
+    name: "Minesweeper",
+    href: "/games/minesweeper",
+    kind: "Logic puzzle",
+    summary: "Read the numbers, flag the mines and clear the field. Three sizes.",
+    controls: "Click, tap or arrow keys",
   },
   {
     slug: "memory-match",

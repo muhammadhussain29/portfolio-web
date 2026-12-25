@@ -197,7 +197,7 @@ const INTENTS = {
   services: ["service", "services", "offer", "offers", "help", "freelancing", "pricing", "price", "prices", "cost", "costs", "rate", "rates", "budget", "quote", "charge", "charges", "hourly"],
   projects: ["project", "projects", "built", "build", "portfolio", "case study", "case studies", "work samples", "showcase", "recommend", "suggest", "best", "favorite", "favourite", "examples", "show me"],
   ai: ["ai", "ml", "machine learning", "artificial intelligence", "fraud", "fraud detection", "model", "data science"],
-  demo: ["playground", "demo", "demos", "game", "games", "play", "fun", "racing", "puzzle", "2048", "memory match", "memory game", "reaction test", "reaction time", "tic tac toe", "tictactoe"],
+  demo: ["playground", "demo", "demos", "game", "games", "play", "fun", "racing", "puzzle", "2048", "memory match", "memory game", "reaction test", "reaction time", "tic tac toe", "tictactoe", "ludo", "snake", "minesweeper"],
   blog: ["blog", "article", "articles", "post", "posts", "writing", "written", "read"],
   intro: ["who is", "interests", "interested in", "focus", "specialise", "specialize", "speciality", "passionate", "about you", "about yourself", "yourself", "about him", "about muhammad", "introduce", "introduction", "summary", "overview", "bio", "himself", "muhammad", "hussain"],
 } as const;

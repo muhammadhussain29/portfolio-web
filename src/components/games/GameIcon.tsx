@@ -1,9 +1,12 @@
-import { CarFront, Grid2x2, Hash, SquareStack, Zap, type LucideIcon } from "lucide-react";
+import { Bomb, CarFront, Dices, Grid2x2, Hash, SquareStack, Worm, Zap, type LucideIcon } from "lucide-react";
 import type { GameSlug } from "@/data/games";
 
 const ICONS: Record<GameSlug, LucideIcon> = {
   "night-run": CarFront,
+  ludo: Dices,
   "2048": Grid2x2,
+  snake: Worm,
+  minesweeper: Bomb,
   "memory-match": SquareStack,
   "reaction-test": Zap,
   "tic-tac-toe": Hash,
