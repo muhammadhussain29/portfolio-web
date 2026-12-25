@@ -15,7 +15,7 @@ export const gameSwap: Project = {
   category: "Full-Stack Marketplace",
   group: "Full-Stack",
   status: "Complete",
-  featured: 1,
+  featured: 2,
   tagline:
     "Production-structured trade-in marketplace featuring barcode scanning, live PriceCharting valuation, EasyPost shipping labels and multi-channel payouts.",
   description:

@@ -72,6 +72,7 @@ export interface Experience {
 export type ProjectVisualKind =
   | "trade-in"
   | "time-tracking"
+  | "load-balancer"
   | "marquee"
   | "scroll-pin"
   | "notes"
@@ -134,7 +135,7 @@ export interface Project {
   status: ProjectStatus;
   /** Short status qualifier from the README, e.g. "Static UI". */
   statusNote?: string;
-  /** Position on the landing page (1–3) when featured. */
+  /** Position on the landing page (1 is the first) when featured. */
   featured?: number;
   tagline: string;
   /** Card description. */
@@ -239,7 +240,17 @@ export type BlogCover =
   | "containers"
   | "decision-trees"
   | "rtl"
-  | "accessibility";
+  | "accessibility"
+  | "balancing"
+  | "circuit"
+  | "rate-limit"
+  | "cache"
+  | "streams"
+  | "webhooks"
+  | "transactions"
+  | "graph"
+  | "testing"
+  | "pipeline";
 
 export interface PostHeading {
   id: string;

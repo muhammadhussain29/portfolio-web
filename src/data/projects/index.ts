@@ -4,6 +4,7 @@ import { chronotrack } from "./chronotrack";
 import { fashionvista } from "./fashionvista";
 import { fitsync } from "./fitsync";
 import { gameSwap } from "./game-swap";
+import { nexusLoadBalancer } from "./nexus-load-balancer";
 import { notesApp } from "./notes-app";
 import { solanaLanding } from "./solana-landing";
 import { studentManagementSystem } from "./student-management-system";
@@ -16,6 +17,7 @@ import { weThinkElastic } from "./we-think-elastic";
  * Order: featured work first, then by depth of engineering.
  */
 export const PROJECTS: Project[] = [
+  nexusLoadBalancer,
   gameSwap,
   chronotrack,
   solanaLanding,

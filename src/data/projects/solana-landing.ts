@@ -9,7 +9,6 @@ export const solanaLanding: Project = {
   group: "Frontend & Motion",
   status: "Complete",
   statusNote: "Static UI",
-  featured: 3,
   tagline:
     "Responsive landing page inspired by Solana's ecosystem showcase, with GSAP marquees, interactive tabs and mega-dropdown navigation.",
   description:

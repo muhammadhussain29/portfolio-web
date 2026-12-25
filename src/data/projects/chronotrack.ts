@@ -8,7 +8,7 @@ export const chronotrack: Project = {
   category: "Full-Stack SaaS",
   group: "Full-Stack",
   status: "Complete",
-  featured: 2,
+  featured: 3,
   tagline:
     "Subscription-gated time tracking, project management, analytics and automated PDF invoicing built with Next.js, Express, MongoDB, Stripe and Socket.IO.",
   description:

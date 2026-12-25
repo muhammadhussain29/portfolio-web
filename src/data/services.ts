@@ -47,7 +47,7 @@ export const SERVICES: Service[] = [
     ],
     technologies: ["Next.js", "Node.js", "Express.js", "MongoDB", "PostgreSQL", "Prisma"],
     evidence: {
-      projects: ["chronotrack", "game-swap"],
+      projects: ["chronotrack", "game-swap", "nexus-load-balancer"],
       experience: ["The Byte Pulse"],
     },
   },
@@ -68,7 +68,7 @@ export const SERVICES: Service[] = [
     ],
     technologies: ["Next.js", "TanStack Table", "Recharts", "Stripe", "React Hook Form", "Zod / Yup"],
     evidence: {
-      projects: ["chronotrack", "game-swap"],
+      projects: ["chronotrack", "game-swap", "nexus-load-balancer"],
       experience: ["Intrapreneur", "The Byte Pulse"],
     },
   },
