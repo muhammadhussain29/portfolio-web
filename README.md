@@ -2,7 +2,7 @@
 
 My personal portfolio: projects with full case studies, a technical blog, an interactive RBAC playground, a small games hub and a chat assistant that answers from the site's own content.
 
-**Live site:** [hussain.teamtrio.online](https://hussain.teamtrio.online)
+**Live site:** [hussainportfolio.teamtrio.online](https://hussainportfolio.teamtrio.online)
 
 ![Home page of the portfolio](.github/assets/home.png)
 
@@ -120,12 +120,18 @@ The build checks these fields and stops with a clear message if one is missing o
 The site runs as a normal Node.js server:
 
 ```bash
-NEXT_PUBLIC_SITE_URL=https://your-domain.example pnpm build
+NEXT_PUBLIC_SITE_URL=https://your-domain.example \
+NEXT_PUBLIC_GOATCOUNTER_URL=https://your-code.goatcounter.com/count \
+pnpm build
 pnpm start
 ```
+
+`NEXT_PUBLIC_` values are fixed at build time, so changing one needs a new build. The other variables are read by the running server.
+
+Every push to `main` runs type checks, lint and a build in GitHub Actions. With the repository variable `DEPLOY_ENABLED` set to `true`, it then deploys over SSH using `scripts/deploy.sh`, which builds each release in its own folder and returns to the previous one if the health check fails.
 
 Put it behind a proxy that provides HTTPS. Security headers, including a content security policy, are set in `next.config.ts`.
 
 ## Contact
 
-[LinkedIn](https://www.linkedin.com/in/muhammad-hussain-mughal-213069248) · [GitHub](https://github.com/muhammadhussain29) · [Contact form](https://hussain.teamtrio.online/contact)
+[LinkedIn](https://www.linkedin.com/in/muhammad-hussain-mughal-213069248) · [GitHub](https://github.com/muhammadhussain29) · [Contact form](https://hussainportfolio.teamtrio.online/contact)
