@@ -10,7 +10,8 @@
 #   deploy.sh --list               list the releases
 #   deploy.sh --ssh                for authorized_keys: deploys the commit GitHub asks for
 #
-# Runs from a copy placed in its own directory on the server:
+# Runs from a copy in a directory of its own on the server, which GitHub Actions
+# expects at <SERVER_DEPLOY_PATH>/portfolio-deploy:
 #
 #   deploy.sh, deploy.conf   this script and its settings
 #   repo.git/                mirror of the GitHub repository

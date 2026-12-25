@@ -131,7 +131,7 @@ pnpm start
 
 The `Dockerfile` builds the same site as a small image that listens on port 3000. Pass the `NEXT_PUBLIC_` values as build arguments, and everything else to the running container.
 
-Every push to `main` runs type checks, lint and a build in GitHub Actions. With the repository variable `DEPLOY_ENABLED` set to `true`, it then deploys over SSH using `scripts/deploy.sh`. The script builds a new image, tries it out, replaces only the site's own Compose service, and puts the previous image back if the health check fails.
+Every push to `main` runs type checks, lint and a build in GitHub Actions. With the repository variable `DEPLOY_ENABLED` set to `true`, it then deploys over SSH using a copy of `scripts/deploy.sh` on the server. The script builds a new image, tries it out, replaces only the site's own Compose service, and puts the previous image back if the health check fails.
 
 Put it behind a proxy that provides HTTPS. Security headers, including a content security policy, are set in `next.config.ts`.
 
