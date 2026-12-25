@@ -32,6 +32,8 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // The Docker image runs the standalone server. `pnpm build` and `pnpm start` stay as they are.
+  output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   // The README is the only document kept in this folder, so `next dev` shouldn't
   // recreate AGENTS.md.
   agentRules: false,

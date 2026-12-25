@@ -59,6 +59,7 @@ pnpm dev                     # http://localhost:3000
 | `CONTACT_IP_HEADER` | The header in which your proxy passes the visitor's IP, for the per-visitor limit |
 | `CONTACT_ALLOWED_ORIGINS` | Extra origins that may submit the form |
 | `NEXT_PUBLIC_GOATCOUNTER_URL` | Optional, cookie-free visit counts with [GoatCounter](https://www.goatcounter.com). Set it **before** building |
+| `GOATCOUNTER_API_TOKEN`, `ANALYTICS_PASSWORD` | Optional, server-only. Reading the visit counts back |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile. Set both to turn it on |
 
 Without email settings the form says that it isn't configured and shows the email address instead. Rate limits are kept in memory, so they reset on a restart and aren't shared between server instances.
@@ -128,7 +129,9 @@ pnpm start
 
 `NEXT_PUBLIC_` values are fixed at build time, so changing one needs a new build. The other variables are read by the running server.
 
-Every push to `main` runs type checks, lint and a build in GitHub Actions. With the repository variable `DEPLOY_ENABLED` set to `true`, it then deploys over SSH using `scripts/deploy.sh`, which builds each release in its own folder and returns to the previous one if the health check fails.
+The `Dockerfile` builds the same site as a small image that listens on port 3000. Pass the `NEXT_PUBLIC_` values as build arguments, and everything else to the running container.
+
+Every push to `main` runs type checks, lint and a build in GitHub Actions. With the repository variable `DEPLOY_ENABLED` set to `true`, it then deploys over SSH using `scripts/deploy.sh`. The script builds a new image, tries it out, replaces only the site's own Compose service, and puts the previous image back if the health check fails.
 
 Put it behind a proxy that provides HTTPS. Security headers, including a content security policy, are set in `next.config.ts`.
 

@@ -1,0 +1,22 @@
+# Secrets and local settings never enter an image
+.env*
+*.pem
+*.key
+
+# Made again inside the image
+node_modules
+.next
+out
+build
+next-env.d.ts
+*.tsbuildinfo
+
+# Not needed to build. Only documents in this folder: articles are Markdown too
+/*.md
+.git
+.github
+.gitattributes
+.gitignore
+scripts
+Dockerfile
+.dockerignore
