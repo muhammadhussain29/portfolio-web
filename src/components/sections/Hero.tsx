@@ -51,7 +51,7 @@ export function Hero() {
               className="motion-rise text-[2.75rem] leading-[1.02] font-semibold tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[4.5rem]"
               style={delay(80)}
             >
-              {PROFILE.name}
+              {PROFILE.fullName}
             </span>
             <span
               className="motion-rise font-display text-[2.4rem] leading-[1.05] italic text-accent sm:text-[3.4rem] lg:text-[4rem]"
