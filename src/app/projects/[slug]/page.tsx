@@ -86,6 +86,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const related = getRelatedProjects(project.slug, 3);
   const adjacent = getAdjacentProjects(project.slug);
   const demo = project.links.find((link) => link.kind === "demo");
+  const source = project.links.find((link) => link.kind === "source");
 
   return (
     <>
@@ -153,7 +154,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
               <ProjectLinks project={project} size="lg" className="flex flex-wrap gap-3" />
               {project.linkNote ? (
                 <p className="inline-flex max-w-xl items-start gap-2 text-sm leading-relaxed text-muted">
-                  <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  {source ? (
+                    <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  ) : (
+                    <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  )}
                   {project.linkNote}
                 </p>
               ) : null}
@@ -409,9 +414,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                   {project.linkNote ? (
                     <p className="mt-4 text-sm leading-relaxed text-muted">{project.linkNote}</p>
                   ) : null}
-                  <p className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted">
-                    Documentation: not publicly available.
-                  </p>
+                  {source ? null : (
+                    <p className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted">
+                      Documentation: not publicly available.
+                    </p>
+                  )}
                 </section>
               </div>
             </aside>

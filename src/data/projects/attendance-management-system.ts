@@ -22,8 +22,14 @@ export const attendanceManagementSystem: Project = {
   stack: ["PHP", "MySQL", "Tailwind CSS", "GSAP"],
   tags: ["Teacher Portal", "Slot-based Records"],
   technologies: ["PHP", "MySQL", "Tailwind CSS", "GSAP", "JavaScript"],
-  links: [],
-  linkNote: "No public repository or live demo is available for this project.",
+  links: [
+    {
+      label: "Source Code",
+      href: "https://github.com/muhammadhussain29/Student-Attendance-System",
+      kind: "source",
+    },
+  ],
+  linkNote: "No live demo is available for this project.",
   visual: "attendance",
   caseStudy: {
     overview:

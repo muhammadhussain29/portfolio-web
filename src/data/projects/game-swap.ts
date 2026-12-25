@@ -43,7 +43,7 @@ export const gameSwap: Project = {
   ],
   links: [],
   linkNote:
-    "No public repository or verified live demo. The codebase references the production domain zanesh.com in its metadata, but its availability has not been verified. The screenshots and demo video show a local build with sample accounts, records and prices.",
+    "This is a client project, so its source code is private. There is no verified live demo: the codebase references the production domain zanesh.com in its metadata, but its availability has not been verified. The screenshots and demo video show a local build with sample accounts, records and prices.",
   visual: "trade-in",
   caseStudy: {
     overview:

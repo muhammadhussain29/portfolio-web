@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { FEATURED_PROJECTS, TOTAL_PROJECT_COUNT } from "@/data/projects";
 import { Container } from "@/components/ui/Container";
 import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { GitHubIcon } from "@/components/ui/BrandIcons";
+import { ProjectLinks } from "@/components/projects/ProjectLinks";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { ProjectVisual } from "@/components/sections/projects/ProjectVisual";
 import type { Project } from "@/types";
@@ -146,25 +146,7 @@ function ProjectCard({ project, index, featured = false }: ProjectCardProps) {
               <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover/button:translate-x-1" />
               <span className="sr-only">: {project.name}</span>
             </Link>
-            {project.links.map((link) => (
-                <ButtonLink
-                  key={link.href}
-                  href={link.href}
-                  external
-                  variant="secondary"
-                  size="sm"
-                  aria-label={`${link.label} — ${project.name} (opens in a new tab)`}
-                >
-                  {link.kind === "source" ? <GitHubIcon className="size-3.5" /> : null}
-                  {link.kind === "demo" ? "Live Demo" : link.label}
-                  {link.kind === "demo" ? (
-                    <ArrowUpRight
-                      aria-hidden
-                      className="size-4 transition-transform duration-300 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5"
-                    />
-                  ) : null}
-                </ButtonLink>
-            ))}
+            <ProjectLinks project={project} demoVariant="secondary" className="contents" />
           </div>
         </div>
       </article>

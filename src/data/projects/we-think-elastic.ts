@@ -22,8 +22,14 @@ export const weThinkElastic: Project = {
   stack: ["Next.js", "React", "Tailwind CSS", "GSAP", "ScrollTrigger"],
   tags: ["Motion Design", "ScrollTrigger", "Creative Dev"],
   technologies: ["Next.js", "React", "Tailwind CSS", "GSAP", "JavaScript"],
-  links: [],
-  linkNote: "No public repository or live demo is available for this project yet.",
+  links: [
+    {
+      label: "Source Code",
+      href: "https://github.com/muhammadhussain29/Animated-site-with-GSAP",
+      kind: "source",
+    },
+  ],
+  linkNote: "No live demo is available for this project.",
   visual: "scroll-pin",
   caseStudy: {
     overview:

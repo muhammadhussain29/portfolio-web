@@ -2,7 +2,7 @@ import type { Project } from "@/types";
 
 /**
  * Source: the Nexus repository's README, ARCHITECTURE.md, FINAL_TEST_RESULTS.md and
- * code (local repository, not published). Every figure is copied from its recorded test
+ * code (github.com/muhammadhussain29/Load-Balancer). Every figure is copied from its recorded test
  * runs. The screenshots and video come from a separate local Docker stack with sample
  * data and throwaway credentials.
  */
@@ -42,9 +42,15 @@ export const nexusLoadBalancer: Project = {
     "GraphQL",
     "Docker",
   ],
-  links: [],
+  links: [
+    {
+      label: "Source Code",
+      href: "https://github.com/muhammadhussain29/Load-Balancer",
+      kind: "source",
+    },
+  ],
   linkNote:
-    "No public repository or live demo. The screenshots and video show a local Docker stack with sample data, and the traffic in them was generated for the capture.",
+    "No hosted demo: the stack runs locally in Docker. The screenshots and video show that local stack with sample data, and the traffic in them was generated for the capture.",
   visual: "load-balancer",
   caseStudy: {
     overview:

@@ -27,8 +27,12 @@ export const notesApp: Project = {
       href: "https://muhammadhussain29.github.io/Notes-with-react/",
       kind: "demo",
     },
+    {
+      label: "Source Code",
+      href: "https://github.com/muhammadhussain29/Notes-with-react",
+      kind: "source",
+    },
   ],
-  linkNote: "The source repository is not publicly linked.",
   visual: "notes",
   caseStudy: {
     overview:

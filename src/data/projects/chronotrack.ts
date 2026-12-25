@@ -34,7 +34,7 @@ export const chronotrack: Project = {
     "Socket.IO",
   ],
   links: [],
-  linkNote: "No public repository or live demo is available for this project yet.",
+  linkNote: "This is a client project, so its source code is private and there is no public demo.",
   visual: "time-tracking",
   caseStudy: {
     overview:

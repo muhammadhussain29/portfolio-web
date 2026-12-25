@@ -22,8 +22,14 @@ export const studentManagementSystem: Project = {
   stack: ["PHP", "MySQL", "jQuery", "Bootstrap 5"],
   tags: ["AJAX", "Session Auth"],
   technologies: ["PHP", "MySQL", "jQuery", "Bootstrap", "JavaScript"],
-  links: [],
-  linkNote: "No public repository or live demo is available for this project.",
+  links: [
+    {
+      label: "Source Code",
+      href: "https://github.com/muhammadhussain29/Student-Managment-System",
+      kind: "source",
+    },
+  ],
+  linkNote: "No live demo is available for this project.",
   visual: "portal",
   caseStudy: {
     overview:

@@ -27,8 +27,12 @@ export const weatherwise: Project = {
       href: "https://muhammadhussain29.github.io/WeatherWise",
       kind: "demo",
     },
+    {
+      label: "Source Code",
+      href: "https://github.com/muhammadhussain29/WeatherWise",
+      kind: "source",
+    },
   ],
-  linkNote: "The source repository is not publicly linked.",
   visual: "weather",
   caseStudy: {
     overview:
