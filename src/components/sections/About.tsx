@@ -12,6 +12,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import { ENJOYS, FOCUS_AREAS } from "@/data/about";
 import { EDUCATION, PROFILE } from "@/data/profile";
 import { EXPERIENCE } from "@/data/experience";
 import { TOTAL_PROJECT_COUNT } from "@/data/projects";
@@ -46,11 +47,8 @@ const LIFECYCLE: { icon: LucideIcon; label: string }[] = [
   { icon: Rocket, label: "Delivery" },
 ];
 
-const FOCUS: { icon: LucideIcon; label: string }[] = [
-  { icon: ShieldCheck, label: "RBAC & permission management" },
-  { icon: KeyRound, label: "SSO, MFA & Keycloak authentication" },
-  { icon: Layers, label: "Enterprise dashboards & user management" },
-];
+const FOCUS_ICONS: LucideIcon[] = [ShieldCheck, KeyRound, Layers];
+const FOCUS = FOCUS_AREAS.map((label, index) => ({ icon: FOCUS_ICONS[index], label }));
 
 const FACTS = [
   { value: EDUCATION.cgpa, label: "CGPA · BS Computer Science" },
@@ -139,9 +137,7 @@ export function About() {
           <SpotlightCard data-reveal-item className={cn(cardBase, "md:col-span-3")}>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">What I enjoy</p>
             <p className="mt-5 text-pretty leading-relaxed text-muted-foreground">
-              Working across the whole frontend lifecycle — from understanding requirements and
-              designing interfaces to building reusable components, integrating APIs and delivering
-              maintainable applications.
+              {ENJOYS}
             </p>
             <ol className="mt-7 flex flex-wrap items-center gap-2">
               {LIFECYCLE.map(({ icon: Icon, label }, index) => (

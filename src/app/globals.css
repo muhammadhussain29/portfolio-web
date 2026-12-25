@@ -739,6 +739,16 @@
     transform: translateY(14px) scale(0.97);
   }
 }
+@keyframes chat-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes chat-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
 @keyframes chat-message {
   from {
     opacity: 0;
@@ -764,6 +774,17 @@
   }
   .chat-panel[data-closing] {
     animation: chat-out 0.16s ease-in forwards;
+  }
+  /* The full-screen sheet on phones slides up instead of growing from the corner. */
+  @media (max-width: 639px) {
+    .chat-panel {
+      animation-name: chat-sheet-in;
+      animation-duration: 0.3s;
+    }
+    .chat-panel[data-closing] {
+      animation-name: chat-sheet-out;
+      animation-duration: 0.2s;
+    }
   }
   .game-overlay {
     animation: fade 260ms 260ms ease-out backwards;

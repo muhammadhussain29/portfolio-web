@@ -23,10 +23,12 @@ export interface KbProject {
   featured: boolean;
   technologies: string[];
   tags: string[];
-  links: KbLink[];
+  links: (KbLink & { kind: "demo" | "source" })[];
   /** What the project set out to solve. */
   problem: string;
   features: string[];
+  architecture: string[];
+  challenges: string[];
   /** Implementation, architecture and contribution notes; searched for evidence about a technology. */
   details: string[];
 }
@@ -35,6 +37,7 @@ export interface KbPost {
   slug: string;
   title: string;
   description: string;
+  publishedAt: string;
   category: string;
   tags: string[];
 }
@@ -61,6 +64,7 @@ export interface KnowledgeBase {
     relocation: string;
     email: string;
   };
+  about: { focus: readonly string[]; enjoys: string };
   availability: { headline: string; detail: string; timezone: string };
   social: KbLink[];
   resume: KbLink;
@@ -109,9 +113,23 @@ export interface AnswerTrace {
   confidence: Confidence;
 }
 
+/** A project slug, or the final-year project, which has no page of its own. */
+export type Subject = { kind: "project"; slug: string } | { kind: "fyp" };
+
+/** What the engine remembers between questions. Rebuilt from the questions after a reload. */
+export interface ChatContext {
+  subject?: Subject;
+  /** Projects already recommended or described, so "another one" finds a new one. */
+  seen: readonly string[];
+  /** How often each kind of answer was given, used to vary the wording. */
+  counts: Readonly<Record<string, number>>;
+}
+
 export interface Answer {
   blocks: AnswerBlock[];
   links: KbLink[];
   followUps: string[];
+  /** What the answer was about, so a follow-up such as "is there a demo?" can refer to it. */
+  subject?: Subject;
   trace: AnswerTrace;
 }

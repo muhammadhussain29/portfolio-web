@@ -1,4 +1,5 @@
 import "server-only";
+import { ENJOYS, FOCUS_AREAS } from "@/data/about";
 import { EXPERIENCE } from "@/data/experience";
 import { EDUCATION, PROFILE, SOCIAL_LINKS } from "@/data/profile";
 import { PROJECTS } from "@/data/projects";
@@ -28,6 +29,7 @@ export async function buildKnowledgeBase(): Promise<KnowledgeBase> {
       relocation: PROFILE.relocation,
       email: PROFILE.email,
     },
+    about: { focus: FOCUS_AREAS, enjoys: ENJOYS },
     availability: {
       headline: AVAILABILITY.headline,
       detail: AVAILABILITY.detail,
@@ -53,9 +55,11 @@ export async function buildKnowledgeBase(): Promise<KnowledgeBase> {
       featured: project.featured !== undefined,
       technologies: [...new Set([...project.technologies, ...project.stack])],
       tags: project.tags,
-      links: project.links.map((link) => ({ label: link.label, href: link.href })),
+      links: project.links.map((link) => ({ label: link.label, href: link.href, kind: link.kind })),
       problem: project.caseStudy.problem,
       features: project.caseStudy.features,
+      architecture: project.caseStudy.architecture,
+      challenges: project.caseStudy.challenges,
       details: [
         ...project.caseStudy.implementation,
         ...project.caseStudy.contributions,
@@ -100,6 +104,7 @@ export async function buildKnowledgeBase(): Promise<KnowledgeBase> {
       slug: post.slug,
       title: post.title,
       description: post.description,
+      publishedAt: post.publishedAt,
       category: post.category,
       tags: post.tags,
     })),

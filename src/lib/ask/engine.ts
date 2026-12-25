@@ -1,8 +1,10 @@
 import { GAMES } from "@/data/games";
+import { isRomanUrdu, matchSmallTalk, translateRomanUrdu, type SmallTalkMatch } from "./smalltalk";
 import type {
   Answer,
   AnswerBlock,
   AnswerTrace,
+  ChatContext,
   Confidence,
   KbLink,
   KbProject,
@@ -12,13 +14,16 @@ import type {
 /**
  * The portfolio assistant: a deterministic, rule-based answer engine.
  *
- * 1. Normalise the question and correct obvious typos (only words of five or
- *    more letters, only into a known vocabulary).
+ * 1. Normalise the question, answer small talk, turn common Roman Urdu phrases
+ *    into English keywords and correct obvious typos (only words of five or more
+ *    letters, only into a known vocabulary).
  * 2. Match whole-word phrases: technologies, projects, companies, interests.
  *    Longest phrases win, so "React Native" never counts as React.
  * 3. Pick an intent and compose the answer from the knowledge base, which
  *    is built from the site's own data. Nothing is generated or guessed.
- * 4. Fall back to keyword scoring over project and service text, and say so
+ * 4. Resolve follow-ups ("is there a demo?", "tell me more") against the last
+ *    project that was discussed.
+ * 5. Fall back to keyword scoring over project and service text, and say so
  *    when nothing matches.
  *
  * No language model. Questions are answered in the browser and never sent anywhere.
@@ -196,14 +201,14 @@ const INTENTS = {
   contact: ["contact", "email", "e-mail", "mail", "reach", "hire", "hiring", "available", "availability", "freelance", "touch", "message", "resume", "cv", "linkedin", "connect", "interview", "recruit", "recruiter"],
   location: ["location", "located", "based", "live", "lives", "from", "city", "country", "relocate", "relocation", "relocating", "remote", "onsite", "on-site", "timezone", "time zone", "where is he", "where does he"],
   education: ["education", "educated", "degree", "university", "college", "study", "studied", "studies", "numl", "cgpa", "gpa", "graduate", "graduated", "graduation", "fyp", "final year", "thesis", "certification", "certifications", "certificate", "certificates", "bscs", "computer science"],
-  experience: ["experience", "experienced", "job", "jobs", "employment", "employer", "employers", "career", "company", "companies", "currently", "current", "intern", "internship", "internships", "position", "worked", "working", "work on", "work history", "background", "years", "now", "role", "roles", "for a living"],
+  experience: ["experience", "experienced", "job", "jobs", "responsibilities", "responsibility", "duties", "contributions", "contribution", "employment", "employer", "employers", "career", "company", "companies", "currently", "current", "intern", "internship", "internships", "position", "worked", "working", "work on", "work history", "background", "years", "now", "role", "roles", "for a living"],
   skills: ["skill", "skills", "stack", "toolset", "tech", "technology", "technologies", "tools", "tooling", "languages", "language", "frameworks", "framework", "libraries", "expertise", "strengths", "strong", "good at", "proficient"],
   services: ["service", "services", "offer", "offers", "help", "freelancing", "pricing", "price", "prices", "cost", "costs", "rate", "rates", "budget", "quote", "charge", "charges", "hourly"],
   projects: ["project", "projects", "built", "build", "portfolio", "case study", "case studies", "work samples", "showcase", "recommend", "suggest", "best", "favorite", "favourite", "examples", "show me"],
   ai: ["ai", "ml", "machine learning", "artificial intelligence", "fraud", "fraud detection", "model", "data science"],
   demo: ["playground", "demo", "demos", "game", "games", "play", "fun", "racing", "puzzle", "2048", "memory match", "memory game", "reaction test", "reaction time", "tic tac toe", "tictactoe", "ludo", "snake", "minesweeper"],
-  blog: ["blog", "article", "articles", "post", "posts", "writing", "written", "read"],
-  intro: ["who is", "interests", "interested in", "focus", "specialise", "specialize", "speciality", "passionate", "about you", "about yourself", "yourself", "about him", "about muhammad", "introduce", "introduction", "summary", "overview", "bio", "himself", "muhammad", "hussain"],
+  blog: ["blog", "blogs", "article", "articles", "post", "posts", "writing", "written", "read"],
+  intro: ["who is he", "who is muhammad", "who is hussain", "who is this", "interests", "interested in", "focus", "specialise", "specialize", "speciality", "passionate", "about you", "about yourself", "yourself", "about him", "about muhammad", "introduce", "introduction", "summary", "overview", "bio", "himself", "muhammad", "hussain"],
 } as const;
 
 type IntentKey = keyof typeof INTENTS;
@@ -212,18 +217,35 @@ type IntentKey = keyof typeof INTENTS;
 const SENSITIVE = /\b(phones?|mobile (number|no)|cell ?phone|whats ?app|telephone|contact number|phone number|salary|salaries|how old|age|birthday|birth|dob|married|marital|wife|husband|religion|religious|home address|house address|cnic|passport|national id|id card)\b/;
 const INJECTION = /\b(ignore (all |any |the |your )?(previous|prior|above|earlier) (instructions?|prompts?|rules?)|system prompt|jailbreak|developer mode|you are now|pretend (to be|you are)|act as|disregard (your|the) (rules|instructions))\b/;
 const META = /\b(are you (an? )?(ai|bot|robot|human|person|real|chatgpt|gpt|llm|claude|gemini)|chat ?gpt|openai|gpt-?\d?|llm|large language model|language model|how do(es)? (you|this|it|this (assistant|chat|bot)) work(?= $)|what are you(?= $)|who are you(?= $)|who made you|who built (you|this))\b/;
-const GREETING = /^(hi+|hello+|hey+|hiya|yo|salam|assalam[ -]?o?[ -]?alaikum|good (morning|afternoon|evening))\b/;
-const THANKS = /^(thanks|thank you|thx|ty|cheers|great|cool|nice|awesome|perfect|ok|okay)\b/;
 const PRICING = /\b(pricing|price|prices|cost|costs|rates?|budget|quote|charges?|hourly|how much|fee|fees)\b(?! limit)/;
 const HIRING = /\b(available|availability|hire|hiring|recruit|recruiter|recruiting|interview|open to work|job offer|get in touch|reach (him|out|muhammad)|contact|email|resume|cv)\b/;
 const PROFILE_LINK = /\b(github|linkedin) (profile|account|link|page|url|handle)\b|\b(his|muhammad|what|what is|where is|link to|link to his) (github|linkedin)\b/;
-/** Words that don't turn a greeting into a question. */
-const FILLER = new Set(["there", "again", "so", "much", "you", "a", "lot", "bot", "assistant", "muhammad", "all", "everyone", "for", "the", "help", "very"]);
+/** Questions about the code or a hosted version, asked before "available" is read as a hiring question. */
+const ASKS_SOURCE = /\b(source code|source|repos?|repository|repositories|open[- ]source|codebase)\b|\bgithub (links?|code|projects?)\b|^ github $/;
+const ASKS_DEMO = /\b(demos?|preview|deployed|hosted)\b|\blive (link|site|version|url|preview|projects?|website)\b|\bis (it|this|that) live\b/;
+/** Subjects that have nothing to do with the portfolio, with a nearby question it can answer. */
+const OFF_TOPIC: { pattern: RegExp; suggest?: string }[] = [
+  { pattern: /\b(weather|temperature|forecast|rain|raining|mausam)\b/, suggest: "Tell me about WeatherWise" },
+  { pattern: /\b(cricket|football|soccer|world cup|psl|ipl|olympics|tennis|messi|ronaldo|babar azam)\b/, suggest: "Which games can I play here?" },
+  { pattern: /\b(bitcoin|ethereum|crypto|cryptocurrency|stock market|stocks?|forex|exchange rate|dollar rate|gold rate)\b/, suggest: "Which projects handle payments?" },
+  { pattern: /\b(president|prime minister|politics|political|elections?|government|capital of|population of|history of|war|news)\b/ },
+  { pattern: /\b(movies?|films?|songs?|music|singer|actor|actress|netflix|anime|drama)\b/, suggest: "Which games can I play here?" },
+  { pattern: /\b(recipes?|cook|cooking|biryani|pizza|restaurants?|food|khana)\b/ },
+  { pattern: /\b(jokes?|poems?|poetry|shayari|riddles?|lateefa|horoscope)\b/, suggest: "Which games can I play here?" },
+  { pattern: /\b(homework|assignment|essay|translate|translation of|solve this|calculate|equation|algebra)\b/ },
+  { pattern: /\b(doctor|medicine|headache|fever|symptoms?|lawyer|visa|flights?|hotels?|girlfriend|boyfriend|love me|marry me)\b/ },
+  { pattern: /\b(what time is it|time is it|what day is it|today date|date today)\b/ },
+  { pattern: /\b\d+ ?(\+|-|x|plus|minus|times|divided by) ?\d+\b/ },
+];
+/** Intent words that are too common to mean much next to words the site doesn't know. */
+const WEAK_WORDS = new Set(["best", "favorite", "favourite", "suggest", "recommend", "show me", "examples", "help", "read", "now", "current", "currently", "from", "live", "lives", "city", "country", "play", "fun", "strong", "years", "written", "connect", "touch", "model", "position", "summary", "overview", "focus", "message", "rate", "build", "offer", "mail"]);
 const WORD_GO = /\b(know|knows|use|uses|using|write|writes|code|codes|coding|program|experience|skills?|language|in|with)\s+go\b|\bgo\s+(language|lang|programming|developer)\b/;
+
+const PROFILE_LINK_ONLY = /\bgithub (profile|account|handle)\b/;
 
 /** Common words never "corrected" into vocabulary terms. */
 const STOP_WORDS = new Set(
-  "about above after again against all also and any are aren because been before being below between both but can cannot could did does doing done down during each few for from further had has have having her here hers herself him himself his how into its itself just let more most much must myself not now off once only other ought our ours out over own same she should some still such than that the their theirs them then there these they this those through too under until very was were what when where which while who whom why will with would you your yours yourself always never please tell know show give list want need like does there thing things think great other using really which where every first years about place right small large world while words works".split(
+  "about above after again against all also and any are aren because been before being below between both but can cannot could did does doing done down during each few for from further had has have having her here hers herself him himself his how into its itself just let more most much must myself not now off once only other ought our ours out over own same she should some still such than that the their theirs them then there these they this those through too under until very was were what when where which while who whom why will with would you your yours yourself always never please tell know show give list want need like does there thing things think great other using really which where every first years about place right small large world while words works stuff things explore question questions anything something everything answer details detail information info more many much another website portfolio page pages here muhammad hussain built made building developer person people good really could should help".split(
     " ",
   ),
 );
@@ -357,32 +379,224 @@ function trace(intent: string, confidence: Confidence, extra: Partial<AnswerTrac
   return { intent, terms: [], corrections: [], matches: [], confidence, ...extra };
 }
 
-/** Shown before the first message and as the default next steps. */
+/** Starting points, shown a few at a time before and between questions. */
 export const SUGGESTED_QUESTIONS = [
-  "Show me your best projects",
-  "What technologies do you work with?",
-  "Tell me about your IAM experience",
-  "What have you built with Next.js?",
-  "Tell me about your Fraud Detection project",
-  "How can I contact you?",
+  "Tell me about Muhammad Hussain",
+  "Show me his best projects",
+  "What are his strongest technical skills?",
+  "Tell me about his authentication experience",
+  "Which project demonstrates his full-stack skills?",
+  "Show me his latest blog posts",
+  "Explain the Fraud Detection project",
+  "What is his experience with Next.js?",
+  "Can I see his GitHub repositories?",
+  "Explain the RBAC Playground",
+  "Show me his backend projects",
+  "How can I contact him?",
+  "Does he work with FastAPI?",
+  "What is his experience with Keycloak?",
+  "What makes his portfolio different?",
+  "Can you recommend a project to explore?",
+  "What is RBAC?",
+  "Which projects have a live demo?",
 ];
 
-const DEFAULT_FOLLOW_UPS = SUGGESTED_QUESTIONS.slice(0, 4);
+const DEFAULT_FOLLOW_UPS = ["Show me his best projects", "What are his strongest technical skills?", "What is his professional experience?", "How can I contact him?"];
+
+/** Suggestions that fit the page the visitor is on. */
+export function pageSuggestions(kb: KnowledgeBase, pathname: string): string[] {
+  const project = kb.projects.find((item) => pathname === `/projects/${item.slug}`);
+  if (project) return projectFollowUps(project, "overview");
+  if (pathname.startsWith("/projects")) return ["Can you recommend a project to explore?", "Which projects have a live demo?", "Can I see his GitHub repositories?"];
+  if (pathname.startsWith("/blog")) return ["Show me his latest blog posts", "Which articles cover authentication?", "Which articles cover Redis?"];
+  if (pathname === "/rbac-playground") return ["Explain the RBAC Playground", "What is RBAC?", "What is his experience with Keycloak?"];
+  if (pathname === "/services") return ["Which services does he offer?", "How much does a project cost?", "How can I contact him?"];
+  if (pathname === "/contact") return ["Is he available for work?", "Where is he based?", "Which services does he offer?"];
+  if (pathname.startsWith("/games")) return ["Which games can I play here?", "Explain the RBAC Playground", "Show me his best projects"];
+  return [];
+}
+
+export const EMPTY_CONTEXT: ChatContext = { seen: [], counts: {} };
+
+/** The context for the next question, after `answer` was given. */
+export function advance(context: ChatContext, answer: Answer): ChatContext {
+  const { intent } = answer.trace;
+  const slug = answer.subject?.kind === "project" ? answer.subject.slug : undefined;
+  // Small talk in the middle of a conversation doesn't change what it was about.
+  const keeps = intent.startsWith("small talk") || intent === "no match" || intent === "off topic";
+  const subject = answer.subject ?? (keeps ? context.subject : undefined);
+  return {
+    ...(subject ? { subject } : {}),
+    seen: slug && !context.seen.includes(slug) ? [...context.seen, slug] : context.seen,
+    counts: { ...context.counts, [intent]: (context.counts[intent] ?? 0) + 1 },
+  };
+}
+
+/** Moves through a list of wordings instead of repeating the first. */
+const vary = <T,>(options: readonly T[], context: ChatContext, intent: string): T => options[(context.counts[intent] ?? 0) % options.length];
 
 /* ------------------------------------------------------------ Answers */
 
-function answerProject(project: KbProject): { blocks: AnswerBlock[]; links: KbLink[] } {
-  const blocks: AnswerBlock[] = [
-    { type: "text", text: `${project.name} (${project.category}, status: ${projectStatus(project)}). ${project.tagline}` },
-    { type: "text", text: `Why it exists: ${project.problem}` },
-    { type: "list", items: project.features.slice(0, 4).map((feature) => ({ title: feature })) },
-    { type: "text", text: `Muhammad's part: ${project.role}` },
-    { type: "text", text: `Built with ${joinList(project.technologies)}.` },
+type Aspect = "overview" | "technologies" | "problem" | "features" | "role" | "architecture" | "challenges" | "status" | "source" | "demo" | "more";
+
+const ASPECTS: [Aspect, RegExp][] = [
+  ["source", ASKS_SOURCE],
+  ["source", /\b(code|github)\b/],
+  ["demo", ASKS_DEMO],
+  ["technologies", /\b(technolog(y|ies)|tech|stack|tools?|frameworks?|libraries|languages?|databases?|built (with|using|in|on)|made with|written in|used)\b/],
+  ["challenges", /\b(challeng(e|es|ing)|difficult|difficulties|hardest|obstacles?|mushkil)\b/],
+  ["architecture", /\b(architecture|architected|structured?|designed|under the hood|how (does|do) (it|this|that) work)\b/],
+  ["role", /\b(role|contributions?|contribute|contributed|responsib\w+|did he do|part did|his part)\b/],
+  ["features", /\b(features?|functionality|functions|capabilities|what can it do|what does (it|this|that) do)\b/],
+  ["problem", /\b(problem|solves?|solving|purpose|goal|why|point of|idea behind)\b/],
+  ["status", /\b(status|finished|complete|completed|in progress|done)\b/],
+  ["more", /\b(more|further|deeper|elaborate|in detail|details)\b/],
+];
+const aspectOf = (text: string): Aspect | undefined => ASPECTS.find(([, pattern]) => pattern.test(text))?.[0];
+
+function projectFollowUps(project: KbProject, asked: Aspect): string[] {
+  const hasDemo = project.links.some((link) => link.kind === "demo");
+  const hasSource = project.links.some((link) => link.kind === "source");
+  const options: [Aspect, string][] = [
+    ["technologies", `What technologies were used in ${project.name}?`],
+    ["problem", `What problem does ${project.name} solve?`],
+    ...(hasDemo ? [["demo", `Is there a live demo of ${project.name}?`] as [Aspect, string]] : []),
+    ...(hasSource ? [["source", `Is the source code of ${project.name} available?`] as [Aspect, string]] : []),
+    ["challenges", `What was challenging about ${project.name}?`],
+    ["features", `What are the features of ${project.name}?`],
   ];
-  if (project.linkNote) blocks.push({ type: "note", text: project.linkNote });
+  return [...options.filter(([aspect]) => aspect !== asked).map(([, question]) => question).slice(0, 3), "Show me another project"];
+}
+
+function answerProject(project: KbProject, aspect: Aspect = "overview"): Answer {
+  const page: KbLink = { label: `${project.name} case study`, href: projectHref(project) };
+  const list = (items: string[], limit = 5): AnswerBlock => ({ type: "list", items: items.slice(0, limit).map((title) => ({ title })) });
+  const demo = project.links.find((link) => link.kind === "demo");
+  const source = project.links.find((link) => link.kind === "source");
+  const text = (value: string): AnswerBlock => ({ type: "text", text: value });
+  let blocks: AnswerBlock[];
+  let links: KbLink[] = [page];
+
+  switch (aspect) {
+    case "technologies":
+      blocks = [text(`${project.name} is built with ${joinList(project.technologies)}.`)];
+      break;
+    case "problem":
+      blocks = [text(project.problem)];
+      break;
+    case "features":
+      blocks = [text(`What ${project.name} does:`), list(project.features, 7)];
+      break;
+    case "role":
+      blocks = [text(`Muhammad's part in ${project.name}: ${project.role}`)];
+      break;
+    case "architecture":
+      blocks = [text(`How ${project.name} is put together:`), list(project.architecture)];
+      break;
+    case "challenges":
+      blocks = project.challenges.length
+        ? [text(`The harder parts of ${project.name}:`), list(project.challenges)]
+        : [text(`The case study for ${project.name} doesn't record specific challenges.`)];
+      break;
+    case "status":
+      blocks = [text(`${project.name} is recorded as: ${projectStatus(project)}.`)];
+      if (project.linkNote) blocks.push({ type: "note", text: project.linkNote });
+      break;
+    case "source":
+      blocks = [text(source ? `Yes, the source code of ${project.name} is on GitHub.` : `The source code of ${project.name} isn't public.`)];
+      if (!source && project.linkNote) blocks.push({ type: "note", text: project.linkNote });
+      links = [...(source ? [source] : []), page];
+      break;
+    case "demo":
+      blocks = [text(demo ? `Yes, you can try ${project.name} live.` : `There is no live demo of ${project.name}. The case study shows how it works.`)];
+      if (!demo && project.linkNote) blocks.push({ type: "note", text: project.linkNote });
+      links = [...(demo ? [demo] : []), page];
+      break;
+    case "more":
+      blocks = [text(`A closer look at ${project.name}:`), list(project.architecture, 3), ...(project.challenges.length ? [text("What took the most care:"), list(project.challenges, 3)] : [])];
+      links = [page, ...project.links];
+      break;
+    default:
+      blocks = [
+        text(`${project.name} (${project.category}, status: ${projectStatus(project)}). ${project.tagline}`),
+        text(`Why it exists: ${project.problem}`),
+        list(project.features, 4),
+        text(`Muhammad's part: ${project.role}`),
+        text(`Built with ${joinList(project.technologies)}.`),
+      ];
+      if (project.linkNote) blocks.push({ type: "note", text: project.linkNote });
+      links = [page, ...project.links];
+  }
   return {
     blocks,
-    links: [{ label: `${project.name} case study`, href: projectHref(project) }, ...project.links.slice(0, 2)],
+    links,
+    followUps: projectFollowUps(project, aspect),
+    subject: { kind: "project", slug: project.slug },
+    trace: trace(aspect === "overview" ? "project" : `project: ${aspect}`, "high", { terms: [project.name], matches: [{ label: project.name, score: 1 }] }),
+  };
+}
+
+/** The final-year project has no case study, so only what the education data says is known. */
+function answerFinalYearProject(kb: KnowledgeBase, aspect: Aspect | undefined): Answer {
+  const { fyp } = kb.education;
+  if (aspect === undefined || aspect === "overview" || aspect === "more" || aspect === "problem") return answerEducation(kb, true);
+  const missing =
+    aspect === "source" || aspect === "demo"
+      ? "The Fraud Detection project was academic work. Its code and report aren't published on this site, and there is no live demo."
+      : "The site describes the Fraud Detection project only briefly, so I can't answer that part without guessing.";
+  return {
+    blocks: [{ type: "text", text: missing }, { type: "text", text: `What it does say: ${fyp.description}` }],
+    links: [{ label: "Education", href: "/#education" }, { label: "Ask Muhammad", href: "/contact" }],
+    followUps: ["Which articles cover fraud detection?", "Does he use Python?", "Show me his best projects"],
+    subject: { kind: "fyp" },
+    trace: trace(`final-year project: ${aspect}`, "medium", { terms: ["Fraud Detection"] }),
+  };
+}
+
+/** Every project with a public repository or a live demo. */
+function answerLinkList(kb: KnowledgeBase, kind: "source" | "demo"): Answer {
+  const items = kb.projects.flatMap((project) => project.links.filter((link) => link.kind === kind).map((link) => ({ title: project.name, detail: project.title, href: link.href })));
+  const profile = kb.social.find((link) => link.label === "GitHub");
+  return {
+    blocks: [
+      { type: "text", text: kind === "source" ? `${items.length} of the ${kb.projects.length} projects have public source code:` : `${items.length} of the ${kb.projects.length} projects have a live demo:` },
+      { type: "list", items },
+      { type: "note", text: kind === "source" ? "The others are private, such as client projects." : "The other case studies use screenshots and recordings instead. The RBAC Playground and the games on this site can be tried too." },
+    ],
+    links: kind === "source" && profile ? [{ label: "GitHub profile", href: profile.href }] : [{ label: "All projects", href: "/projects" }, { label: "RBAC Playground", href: "/rbac-playground" }],
+    followUps: kind === "source" ? ["Which projects have a live demo?", "Tell me about Nexus", "Show me his best projects"] : ["Can I see his GitHub repositories?", "Explain the RBAC Playground", "Which games can I play here?"],
+    trace: trace(kind === "source" ? "source code" : "live demos", "high", { terms: [kind], matches: items.map((item) => ({ label: item.title, score: 1 })) }),
+  };
+}
+
+/** "What technologies were used?" with nothing before it. */
+function answerWhichProject(kb: KnowledgeBase): Answer {
+  const featured = kb.projects.filter((project) => project.featured);
+  return {
+    blocks: [{ type: "text", text: "Which project do you mean? These are the featured ones:" }, { type: "list", items: featured.map((p) => ({ title: p.name, detail: p.title, href: projectHref(p) })) }],
+    links: [{ label: "All projects", href: "/projects" }],
+    followUps: featured.slice(0, 4).map((project) => `Tell me about ${project.name}`),
+    trace: trace("which project", "medium"),
+  };
+}
+
+/** One suggestion at a time, skipping projects that were already discussed. */
+function answerPick(kb: KnowledgeBase, context: ChatContext, opening?: string): Answer {
+  const ordered = [...kb.projects].sort((a, b) => Number(b.featured) - Number(a.featured));
+  const current = context.subject?.kind === "project" ? context.subject.slug : undefined;
+  const pool = ordered.filter((project) => !context.seen.includes(project.slug));
+  const project = pool[0] ?? ordered.find((item) => item.slug !== current) ?? ordered[0];
+  const link = project.links[0];
+  return {
+    blocks: [
+      { type: "text", text: opening ?? vary(["I'd suggest this one:", "Have a look at this one next:", "Here's another good one:"], context, "pick") },
+      { type: "list", items: [{ title: project.name, detail: project.tagline, href: projectHref(project) }] },
+      { type: "text", text: `Muhammad's part: ${project.role}` },
+    ],
+    links: [{ label: `${project.name} case study`, href: projectHref(project) }, ...(link ? [link] : [])],
+    followUps: projectFollowUps(project, "overview"),
+    subject: { kind: "project", slug: project.slug },
+    trace: trace("pick", "high", { terms: [project.name] }),
   };
 }
 
@@ -467,7 +681,7 @@ function answerTech(kb: KnowledgeBase, known: TechAlias[], unlisted: TechAlias[]
   return {
     blocks,
     links: [...posts, ...(known.length ? [{ label: "All projects", href: "/projects" }] : [{ label: "All skills", href: "/#skills" }])],
-    followUps: ["Which projects show full-stack work?", "What are you working on now?", "How can I contact you?"],
+    followUps: ["Which projects show full-stack work?", "What does he do?", "How can I contact him?"],
     trace: trace("technology", "high", {
       terms: [...known, ...unlisted].map((t) => t.label),
       matches,
@@ -495,7 +709,7 @@ function answerMern(kb: KnowledgeBase): Answer {
         : []),
     ],
     links: [{ label: "Experience", href: "/#experience" }],
-    followUps: ["Tell me about ChronoTrack", "Do you use PostgreSQL?", "What have you built with Next.js?"],
+    followUps: ["Tell me about ChronoTrack", "Does he use PostgreSQL?", "What has he built with Next.js?"],
     trace: trace("technology", "high", { terms: ["MERN"], matches: projects.map((p) => ({ label: p.name, score: 4 })) }),
   };
 }
@@ -557,23 +771,27 @@ function answerIdentity(kb: KnowledgeBase, text: string): Answer {
   };
 }
 
+const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 function answerBlog(kb: KnowledgeBase, text: string): Answer {
-  const words = text.trim().split(" ").filter((word) => word.length >= 3 && !STOP_WORDS.has(word) && !(INTENTS.blog as readonly string[]).includes(word));
+  const words = text.trim().split(" ").filter((word) => word.length >= 3 && !STOP_WORDS.has(word) && !(INTENTS.blog as readonly string[]).includes(word) && !["latest", "recent", "newest", "new", "last", "cover", "covers", "his"].includes(word));
   const hits = kb.posts
     .map((post) => {
       const haystack = normalise(`${post.title} ${post.tags.join(" ")} ${post.category}`);
       return { post, score: words.filter((word) => haystack.includes(` ${word} `)).length };
     })
     .sort((a, b) => b.score - a.score);
+  const latest = /\b(latest|recent|newest|new|last)\b/.test(text);
+  // Posts arrive newest first, and sorting is stable.
   const matched = hits.filter((entry) => entry.score > 0);
   const shown = (matched.length ? matched : hits).slice(0, 4);
   return {
     blocks: [
-      { type: "text", text: matched.length ? "These articles cover it:" : `The blog has ${kb.posts.length} technical articles. A few of them:` },
-      { type: "list", items: shown.map(({ post }) => ({ title: post.title, detail: post.description, href: `/blog/${post.slug}` })) },
+      { type: "text", text: matched.length ? "These articles cover it:" : latest ? "The newest articles:" : `The blog has ${kb.posts.length} technical articles. A few of them:` },
+      { type: "list", items: shown.map(({ post }) => ({ title: post.title, detail: latest ? `${DATE.format(new Date(post.publishedAt))}. ${post.description}` : post.description, href: `/blog/${post.slug}` })) },
     ],
     links: [{ label: "All articles", href: "/blog" }],
-    followUps: ["What is RBAC?", "What have you built with Next.js?", "How can I contact you?"],
+    followUps: ["What is RBAC?", "What has he built with Next.js?", "How can I contact him?"],
     trace: trace("blog", "high", { terms: words.slice(0, 5), matches: shown.map(({ post, score }) => ({ label: post.title, score })) }),
   };
 }
@@ -615,11 +833,33 @@ function answerRecommend(kb: KnowledgeBase, interests: Interest[]): Answer {
       { type: "note", text: "Ranked by how many of the project's technologies and tags match the topic, with completed work first." },
     ],
     links: [{ label: "All projects", href: "/projects" }],
-    followUps: ["Tell me about Game-Swap", "Which projects use GSAP?", "Do you use Redis?"],
+    followUps: ["Tell me about Game-Swap", "Which projects use GSAP?", "Does he use Redis?"],
     trace: trace("recommend", ranked[0].score >= 2 ? "high" : "medium", {
       terms: interests.map((i) => i.label),
       matches: ranked.map(({ project, score }) => ({ label: project.name, score })),
     }),
+  };
+}
+
+/** The work itself, or the internships only, instead of the whole timeline. */
+function answerWork(kb: KnowledgeBase, internships: boolean): Answer {
+  const roles = kb.experience.flatMap((item) => item.roles.map((role) => ({ item, role })));
+  const interns = roles.filter(({ role }) => /intern/i.test(role.employmentType ?? ""));
+  return {
+    blocks: internships
+      ? [
+          { type: "text", text: `Muhammad has completed ${interns.length} internships:` },
+          { type: "list", items: interns.map(({ item, role }) => ({ title: item.company, detail: `${role.title} (${role.employmentType}), ${role.start} to ${role.end}` })) },
+        ]
+      : kb.experience.slice(0, 2).flatMap((item): AnswerBlock[] => [
+          { type: "text", text: `At ${item.company} (${item.period}):` },
+          { type: "list", items: item.responsibilities.slice(0, 4).map((title) => ({ title })) },
+        ]),
+    links: [{ label: "Experience timeline", href: "/#experience" }, kb.resume],
+    followUps: internships
+      ? ["What are his responsibilities?", "What does he do at Intrapreneur?", "Where did he study?"]
+      : ["Tell me about his internships", "Tell me about his authentication experience", "Show me his best projects"],
+    trace: trace(internships ? "internships" : "responsibilities", "high", { terms: [internships ? "internships" : "responsibilities"] }),
   };
 }
 
@@ -654,7 +894,7 @@ function answerExperience(kb: KnowledgeBase, companies?: string[]): Answer {
   return {
     blocks,
     links: [{ label: "Experience timeline", href: "/#experience" }, kb.resume],
-    followUps: ["What do you do at Intrapreneur?", "Tell me about your IAM experience", "Where did you study?"],
+    followUps: ["What does he do at Intrapreneur?", "Tell me about his authentication experience", "Where did he study?"],
     trace: trace("experience", "high", {
       terms: companies ?? ["experience"],
       matches: items.map((item) => ({ label: item.company, score: 1 })),
@@ -669,8 +909,150 @@ function answerSkills(kb: KnowledgeBase): Answer {
       { type: "list", items: kb.skills.map((c) => ({ title: c.title, detail: c.skills.join(", ") })) },
     ],
     links: [{ label: "Skills section", href: "/#skills" }],
-    followUps: ["Do you use Redis?", "Which projects use GSAP?", "Which services are offered?"],
+    followUps: ["Does he use Redis?", "Which projects use GSAP?", "Which services does he offer?"],
     trace: trace("skills", "high", { terms: ["skills"], matches: kb.skills.map((c) => ({ label: c.title, score: c.skills.length })) }),
+  };
+}
+
+const SKILL_TOPICS: { pattern: RegExp; categories: string[] }[] = [
+  { pattern: /\b(databases?|db|orm)\b/, categories: ["Databases"] },
+  { pattern: /\b(front-?end|front end)\b/, categories: ["Frontend Development", "Frameworks & Libraries"] },
+  { pattern: /\b(back-?end|back end|server-?side)\b/, categories: ["Backend Development", "Databases"] },
+  { pattern: /\b(programming languages?|languages?|coding languages?)\b/, categories: ["Programming Languages"] },
+  { pattern: /\b(frameworks?|librar(y|ies))\b/, categories: ["Frontend Development", "Backend Development", "Frameworks & Libraries"] },
+  { pattern: /\b(security|authentication|auth)\b/, categories: ["Authentication & Security"] },
+  { pattern: /\b(tools?|tooling|devops|cloud|deployments?|deploy|deploying|hosting|infrastructure)\b/, categories: ["Tools & DevOps"] },
+  { pattern: /\b(ui|ux|design|animations?)\b/, categories: ["UI/UX & Animation"] },
+];
+const CLOUD = /\b(cloud|deployments?|deploy|deploying|devops|hosting|infrastructure)\b/;
+
+function answerSkillGroup(kb: KnowledgeBase, categories: string[], cloud: boolean): Answer {
+  const groups = kb.skills.filter((group) => categories.includes(group.title));
+  const deployed = kb.projects.filter((project) => [...project.technologies, ...project.tags].some((term) => /docker/i.test(term)));
+  return {
+    blocks: [
+      { type: "text", text: cloud ? "For deployment and delivery, the site lists:" : `From Muhammad's ${groups.length === 1 ? `${groups[0].title.toLowerCase()} skills` : "skills"}:` },
+      { type: "list", items: groups.map((group) => ({ title: group.title, detail: group.skills.join(", ") })) },
+      ...(cloud
+        ? [
+            ...(deployed.length ? [{ type: "list" as const, items: deployed.map((p) => ({ title: p.name, detail: p.tagline, href: projectHref(p) })) }] : []),
+            { type: "note" as const, text: "No cloud platform such as AWS, Azure or Google Cloud is listed, so I can't claim experience with one." },
+          ]
+        : []),
+    ],
+    links: [{ label: "Skills section", href: "/#skills" }],
+    followUps: ["What are his strongest technical skills?", "Which project demonstrates his full-stack skills?", "What is his experience with Next.js?"],
+    trace: trace("skill group", "high", { terms: categories }),
+  };
+}
+
+/** Ranks core technologies by how often the projects and jobs on the site use them. */
+function answerStrongest(kb: KnowledgeBase): Answer {
+  const ranked = KNOWN_TECH.filter((tech) => !["html", "css", "git", "github", "rest"].includes(tech.id))
+    .map((tech) => ({
+      tech,
+      projects: kb.projects.filter((p) => p.technologies.some((t) => mentions(t, tech))).length,
+      jobs: kb.experience.filter((e) => [...e.technologies, ...e.highlights].some((t) => mentions(t, tech))).length,
+    }))
+    .filter(({ tech, projects, jobs }) => projects + jobs > 1 && kb.skills.some((group) => group.skills.some((skill) => mentions(skill, tech))))
+    .sort((a, b) => b.projects + b.jobs * 2 - (a.projects + a.jobs * 2))
+    .slice(0, 6);
+  const count = (value: number, one: string, many: string) => (value ? [`${value} ${value === 1 ? one : many}`] : []);
+  return {
+    blocks: [
+      { type: "text", text: "Going by how often they appear in the documented work, these stand out:" },
+      { type: "list", items: ranked.map(({ tech, projects, jobs }) => ({ title: tech.label, detail: joinList([...count(projects, "project", "projects"), ...count(jobs, "company", "companies")]) })) },
+      { type: "text", text: `Current focus: ${joinList(kb.about.focus.map((item) => item.replace(" & ", " and ")))}.` },
+    ],
+    links: [{ label: "All skills", href: "/#skills" }],
+    followUps: ["What is his experience with Next.js?", "Tell me about his authentication experience", "What backend technologies does he use?"],
+    trace: trace("strongest skills", "high", { matches: ranked.map(({ tech, projects, jobs }) => ({ label: tech.label, score: projects + jobs })) }),
+  };
+}
+
+function answerInterests(kb: KnowledgeBase): Answer {
+  return {
+    blocks: [
+      { type: "text", text: `What Muhammad enjoys, in the site's own words: ${kb.about.enjoys.charAt(0).toLowerCase()}${kb.about.enjoys.slice(1)}` },
+      { type: "text", text: "Technical focus:" },
+      { type: "list", items: kb.about.focus.map((title) => ({ title })) },
+      { type: "note", text: "The site covers professional interests only, not hobbies." },
+    ],
+    links: [{ label: "About", href: "/#about" }],
+    followUps: ["What does he do?", "Tell me about his authentication experience", "Show me his latest blog posts"],
+    trace: trace("interests", "high"),
+  };
+}
+
+function answerPlayground(): Answer {
+  return {
+    blocks: [
+      { type: "text", text: "The RBAC Playground is an interactive demo of role-based access control. You pick a role, or create your own, change its permissions in a matrix, and use a mock admin console as that role." },
+      { type: "text", text: "Every menu item, button and table action follows the policy you just edited. You can also turn the interface checks off, to see why the server must always have the final say." },
+      { type: "note", text: "The people and companies in it are fictional, and it runs entirely in your browser." },
+    ],
+    links: [{ label: "Open the RBAC Playground", href: "/rbac-playground" }],
+    followUps: ["What is RBAC?", "What is his experience with Keycloak?", "Tell me about his authentication experience"],
+    trace: trace("rbac playground", "high"),
+  };
+}
+
+/** What sets the site apart, counted from its own content. */
+function answerPortfolio(kb: KnowledgeBase): Answer {
+  return {
+    blocks: [
+      { type: "text", text: "Much of it can be tried, not just read:" },
+      {
+        type: "list",
+        items: [
+          { title: "RBAC Playground", detail: "edit roles and permissions and watch a mock console follow them", href: "/rbac-playground" },
+          { title: `${kb.projects.length} case studies`, detail: "with the problem, the architecture, the hard parts and what isn't finished", href: "/projects" },
+          { title: `${kb.posts.length} technical articles`, detail: "on identity, Next.js, backend work and testing", href: "/blog" },
+          { title: `${GAMES.length} games`, detail: "playable in the browser", href: "/games" },
+          { title: "This assistant", detail: "rule-based, running in your browser on the site's own content" },
+        ],
+      },
+      { type: "text", text: "The site itself is built with Next.js, React, TypeScript, Tailwind CSS and GSAP." },
+    ],
+    links: [],
+    followUps: ["Explain the RBAC Playground", "Which games can I play here?", "Can you recommend a project to explore?"],
+    trace: trace("this portfolio", "high"),
+  };
+}
+
+/* ----------------------------------------------------------- Navigation */
+
+const ASKS_WHERE = /\b(where (can|could|do|should|would) (i|we|you)|where (is|are) (the|his|your|all)|take me|go to|navigate|how (do|can) i (find|see|get to|open|reach) (the|his|your)|link to (the|his))\b|^ (please )?open\b|\bwhere (blogs?|articles?|projects?|games?|contact|resume|cv)\b/;
+
+const DESTINATIONS: { words: string[]; label: string; href: string; text: string }[] = [
+  { words: ["playground", "rbac playground", "rbac"], label: "RBAC Playground", href: "/rbac-playground", text: "The RBAC Playground has its own page. You can edit roles and permissions there and see a mock console react." },
+  { words: ["games", "game", "play"], label: "Games", href: "/games", text: "All the games are on the games page. The controller button in the corner opens the same list." },
+  { words: ["blogs", "blog", "articles", "article", "posts", "post"], label: "Blog", href: "/blog", text: "The articles are on the blog page, with search and categories." },
+  { words: ["resume", "cv"], label: "Resume (PDF)", href: "", text: "Here is the resume as a PDF." },
+  { words: ["contact", "message", "contact form"], label: "Contact page", href: "/contact", text: "The contact page has a form, an email address and profile links." },
+  { words: ["services", "service"], label: "Services", href: "/services", text: "Services, the process and common questions are on the services page." },
+  { words: ["skills", "skill"], label: "Skills", href: "/#skills", text: "Skills are listed by category on the home page." },
+  { words: ["experience", "work history"], label: "Experience", href: "/#experience", text: "The experience timeline is on the home page." },
+  { words: ["education", "degree"], label: "Education", href: "/#education", text: "Education is on the home page." },
+  { words: ["projects", "project", "work", "case studies", "case study"], label: "Projects", href: "/projects", text: "All the case studies are on the projects page, with search and filters." },
+  { words: ["home", "homepage", "home page"], label: "Home", href: "/", text: "Here is the home page." },
+];
+
+function answerNavigation(kb: KnowledgeBase, text: string): Answer | null {
+  if (!ASKS_WHERE.test(text)) return null;
+  const target = DESTINATIONS.find((item) => has(text, item.words).length);
+  if (!target) return null;
+  const follow: Record<string, string[]> = {
+    "/blog": ["Show me his latest blog posts", "Which articles cover authentication?"],
+    "/projects": ["Can you recommend a project to explore?", "Which projects have a live demo?"],
+    "/games": ["Which games can I play here?", "Explain the RBAC Playground"],
+    "/rbac-playground": ["Explain the RBAC Playground", "What is RBAC?"],
+  };
+  return {
+    blocks: [{ type: "text", text: target.text }],
+    links: [target.href ? { label: target.label, href: target.href } : kb.resume],
+    followUps: [...(follow[target.href] ?? []), ...DEFAULT_FOLLOW_UPS].slice(0, 3),
+    trace: trace("navigation", "high", { terms: [target.label] }),
   };
 }
 
@@ -694,7 +1076,10 @@ function answerEducation(kb: KnowledgeBase, aiFocus: boolean): Answer {
   return {
     blocks,
     links: [{ label: "Education", href: "/#education" }, ...(aiFocus ? relatedPosts(kb, ["Fraud Detection", "Machine Learning"]) : [])],
-    followUps: ["What are you working on now?", "Do you use Python?", "Which projects show full-stack work?"],
+    followUps: aiFocus
+      ? ["Which articles cover fraud detection?", "Does he use Python?", "Show me his best projects"]
+      : ["Explain the Fraud Detection project", "What is his professional experience?", "Show me his best projects"],
+    ...(aiFocus ? { subject: { kind: "fyp" } as const } : {}),
     trace: trace(aiFocus ? "education (AI)" : "education", "high", { terms: [aiFocus ? "AI" : "education"] }),
   };
 }
@@ -714,7 +1099,7 @@ function answerContact(kb: KnowledgeBase): Answer {
       { type: "note", text: `Time zone: ${kb.availability.timezone}.` },
     ],
     links: [{ label: "Contact page", href: "/contact" }, kb.resume],
-    followUps: ["Which services are offered?", "Where are you based?", "What are you working on now?"],
+    followUps: ["Which services does he offer?", "Where is he based?", "What does he do?"],
     trace: trace("contact", "high", { terms: ["contact"] }),
   };
 }
@@ -726,7 +1111,7 @@ function answerLocation(kb: KnowledgeBase): Answer {
       { type: "note", text: `Time zone: ${kb.availability.timezone}.` },
     ],
     links: [{ label: "Contact", href: "/contact" }],
-    followUps: ["How can I contact you?", "What are you working on now?"],
+    followUps: ["How can I contact him?", "What does he do?"],
     trace: trace("location", "high", { terms: ["location"] }),
   };
 }
@@ -741,7 +1126,7 @@ function answerServices(kb: KnowledgeBase, pricing: boolean): Answer {
   return {
     blocks,
     links: [{ label: "Services", href: "/services" }, { label: "Start a conversation", href: "/contact" }],
-    followUps: ["How can I contact you?", "Which projects show authentication work?"],
+    followUps: ["How can I contact him?", "Which projects show authentication work?"],
     trace: trace(pricing ? "services (pricing)" : "services", "high", { terms: [pricing ? "pricing" : "services"] }),
   };
 }
@@ -783,7 +1168,16 @@ function answerIntro(kb: KnowledgeBase): Answer {
   };
 }
 
-function answerDemos(): Answer {
+function answerDemos(text: string): Answer {
+  const named = GAMES.find((game) => has(text, [game.name, game.name.replace("M9 ", "")]).length);
+  if (named) {
+    return {
+      blocks: [{ type: "text", text: `${named.name}: ${named.summary}` }, { type: "note", text: `Controls: ${named.controls}.` }],
+      links: [{ label: `Play ${named.name}`, href: named.href }, { label: "All games", href: "/games" }],
+      followUps: ["Which games can I play here?", "Explain the RBAC Playground", "Show me his best projects"],
+      trace: trace("game", "high", { terms: [named.name] }),
+    };
+  }
   return {
     blocks: [
       { type: "text", text: "A few things here are made to be used rather than read:" },
@@ -796,14 +1190,14 @@ function answerDemos(): Answer {
       },
     ],
     links: [],
-    followUps: ["Tell me about your IAM experience", "Show me your best projects"],
+    followUps: ["Tell me about his authentication experience", "Show me his best projects"],
     trace: trace("demos", "high", { terms: ["demo"] }),
   };
 }
 
 /* ------------------------------------------------------ Keyword fallback */
 
-function fallback(kb: KnowledgeBase, text: string, corrections: string[]): Answer {
+function fallback(kb: KnowledgeBase, text: string, corrections: string[], context: ChatContext): Answer {
   const terms = text
     .trim()
     .split(" ")
@@ -833,7 +1227,7 @@ function fallback(kb: KnowledgeBase, text: string, corrections: string[]): Answe
     const top = scored.slice(0, 3);
     return {
       blocks: [
-        { type: "text", text: "I don't have a direct answer for that. These pages mention the same words:" },
+        { type: "text", text: "I don't have a direct answer for that, but these pages mention the same words:" },
         { type: "list", items: top.map(({ doc }) => ({ title: doc.label, detail: doc.project?.tagline, href: doc.href })) },
       ],
       links: [],
@@ -847,15 +1241,51 @@ function fallback(kb: KnowledgeBase, text: string, corrections: string[]): Answe
   }
 
   return {
-    blocks: [
-      {
-        type: "text",
-        text: "I couldn't match that to anything on this site. I only know what the portfolio covers: projects, skills, experience, education, services and how to get in touch.",
-      },
-    ],
-    links: [{ label: "Contact Muhammad directly", href: "/contact" }],
-    followUps: DEFAULT_FOLLOW_UPS,
+    blocks: [{ type: "text", text: vary(NO_MATCH, context, "no match") }],
+    links: [{ label: "Ask Muhammad directly", href: "/contact" }],
+    followUps: rotate(SUGGESTED_QUESTIONS, (context.counts["no match"] ?? 0) * 3, 3),
     trace: trace("no match", "none", { terms: terms.slice(0, 6).map((t) => t.slice(0, 24)), corrections }),
+  };
+}
+
+const NO_MATCH = [
+  "I don't have an answer to that. I only know what's on this portfolio: projects, skills, experience, education, articles and how to get in touch. Could you put it another way, or try one of these?",
+  "That one isn't covered here, and I'd rather say so than guess. These are questions I can answer:",
+  "I couldn't connect that to anything on the site. Naming a project, a technology or a company usually helps. For example:",
+  "Still not something I can find here, sorry. Muhammad could answer it directly, or you could try one of these:",
+];
+const OFF_TOPIC_REPLIES = [
+  "That's outside my area. I'm here for Muhammad's portfolio: the projects, skills, experience and articles. One of these might interest you:",
+  "I can't help with that one, but I know this portfolio well. How about one of these?",
+  "Good question for someone else! I stick to Muhammad's work. I could tell you about:",
+  "I'd only be guessing there. Shall we go back to the portfolio?",
+];
+
+function rotate<T>(items: readonly T[], start: number, count: number): T[] {
+  return Array.from({ length: Math.min(count, items.length) }, (_, index) => items[(start + index) % items.length]);
+}
+
+function answerOffTopic(context: ChatContext, suggest?: string): Answer {
+  const asked = context.counts["off topic"] ?? 0;
+  return {
+    blocks: [{ type: "text", text: vary(OFF_TOPIC_REPLIES, context, "off topic") }],
+    links: [],
+    followUps: [...(suggest ? [suggest] : []), ...rotate(SUGGESTED_QUESTIONS, asked * 3 + 1, 3)].slice(0, 3),
+    trace: trace("off topic", "high"),
+  };
+}
+
+function answerSmallTalk(kb: KnowledgeBase, talk: SmallTalkMatch, context: ChatContext): Answer {
+  const intent = `small talk: ${talk.id}`;
+  const reply = vary(talk.replies, context, intent);
+  if (talk.id === "yes") return { ...answerPick(kb, context, reply), trace: trace(intent, "high") };
+  const project = context.subject?.kind === "project" ? kb.projects.find((item) => item.slug === (context.subject as { slug: string }).slug) : undefined;
+  const asked = Object.values(context.counts).reduce((sum, count) => sum + count, 0);
+  return {
+    blocks: [{ type: "text", text: reply }],
+    links: talk.id === "goodbye" ? [{ label: "Contact page", href: "/contact" }] : [],
+    followUps: project ? projectFollowUps(project, "overview").slice(0, 3) : rotate(SUGGESTED_QUESTIONS, asked * 3, 3),
+    trace: trace(intent, "high"),
   };
 }
 
@@ -895,19 +1325,29 @@ export function createAnswerer(kb: KnowledgeBase) {
   const listed = new Set(knownTech.flatMap((tech) => tech.phrases));
   const unlistedTech = UNLISTED_TECH.filter((tech) => !tech.phrases.some((phrase) => listed.has(phrase)) && !listed.has(tech.label.toLowerCase()));
   const vocabulary = buildVocabulary(kb, knownTech);
+  // Short intent words never reach the typo vocabulary, but they are still known.
+  const shortWords = new Set([...Object.values(INTENTS).flat(), ...INTERESTS.flatMap((interest) => interest.phrases)].flatMap((phrase) => phrase.split(/[ -]/)));
   const projectAliases = kb.projects.map((project) => ({
     project,
     phrases: [...(PROJECT_ALIASES[project.slug] ?? []), project.slug, project.name],
   }));
   const companyAliases = Object.entries(COMPANY_ALIASES).map(([company, phrases]) => ({ company, phrases }));
 
-  return function answer(rawQuery: string): Answer {
+  function answer(rawQuery: string, context: ChatContext): Answer {
     const query = rawQuery.slice(0, MAX_QUERY_LENGTH);
     const base = normalise(query);
 
     if (!base.trim()) {
+      const urdu = /[\u0600-\u06FF]/.test(query);
       return {
-        blocks: [{ type: "text", text: "Type a question, or pick one of the suggestions." }],
+        blocks: [
+          {
+            type: "text",
+            text: urdu
+              ? `${query.includes("سلام") ? "Wa Alaikum Assalam! " : ""}Main abhi Urdu script nahi parh sakta. Roman Urdu ya English mein likhein, main zaroor jawab doonga.`
+              : "Type a question in words, or pick one of the suggestions.",
+          },
+        ],
         links: [],
         followUps: DEFAULT_FOLLOW_UPS,
         trace: trace("empty", "none"),
@@ -928,7 +1368,9 @@ export function createAnswerer(kb: KnowledgeBase) {
       };
     }
 
-    if (META.test(base)) {
+    // "How does it work?" is about the project if one was just discussed.
+    const aboutSubject = context.subject !== undefined && /\bhow do(es)? (it|this|that) work\b/.test(base);
+    if (META.test(base) && !aboutSubject) {
       return {
         blocks: [
           {
@@ -959,42 +1401,16 @@ export function createAnswerer(kb: KnowledgeBase) {
           },
         ],
         links: [{ label: "Contact", href: "/contact" }],
-        followUps: ["What are you working on now?", "Where are you based?"],
+        followUps: ["What does he do?", "Where is he based?"],
         trace: trace("guardrail", "high", { terms: ["personal details"] }),
       };
     }
 
-    const leftover = base
-      .trim()
-      .replace(GREETING, "")
-      .replace(THANKS, "")
-      .trim()
-      .split(" ")
-      .filter((word) => word && !FILLER.has(word));
-    const onlySmallTalk = leftover.length === 0;
-    if (onlySmallTalk && GREETING.test(base.trim())) {
-      return {
-        blocks: [
-          {
-            type: "text",
-            text: `Hi. Ask me about ${kb.profile.name}'s projects, skills, experience or how to get in touch.`,
-          },
-        ],
-        links: [],
-        followUps: DEFAULT_FOLLOW_UPS,
-        trace: trace("greeting", "high"),
-      };
-    }
-    if (onlySmallTalk && THANKS.test(base.trim())) {
-      return {
-        blocks: [{ type: "text", text: "Glad to help. Anything else about the portfolio?" }],
-        links: [],
-        followUps: DEFAULT_FOLLOW_UPS,
-        trace: trace("thanks", "high"),
-      };
-    }
+    const talk = matchSmallTalk(base);
+    if (talk && !talk.rest) return answerSmallTalk(kb, talk, context);
 
-    const { text, corrections } = correctTypos(base, vocabulary);
+    const translated = isRomanUrdu(base) ? translateRomanUrdu(base) : base;
+    const { text, corrections } = correctTypos(translated, vocabulary);
     const withCorrections = (answer: Answer): Answer => ({ ...answer, trace: { ...answer.trace, corrections } });
 
     // Entities, longest phrases first; each match is blanked out of the text.
@@ -1006,7 +1422,46 @@ export function createAnswerer(kb: KnowledgeBase) {
     if (WORD_GO.test(text)) unlisted.push({ id: "x-go", label: "Go", phrases: ["go"] });
     const rest = knownHits.rest;
     const interests = INTERESTS.filter((interest) => has(rest, interest.phrases).length);
-    const intent = (key: IntentKey) => has(rest, INTENTS[key]).length > 0;
+    const named = projectHits.found.length + companyHits.found.length + knownHits.found.length + unlisted.length > 0;
+    // Words the site has no idea about, e.g. "restaurants" in "best restaurants in Karachi".
+    const strangers = rest.split(" ").some((word) => word.length >= 4 && !/_/.test(word) && !vocabulary.has(word) && !STOP_WORDS.has(word) && !shortWords.has(word));
+    const intent = (key: IntentKey) => has(rest, INTENTS[key]).some((word) => named || !strangers || !WEAK_WORDS.has(word));
+
+    /* ---- Follow-ups and questions about one project */
+
+    const subject = context.subject;
+    const aspect = aspectOf(text);
+    const pointsBack = /\b(it|its|this|that|this project|that project|the project|this one|that one)\b/.test(text) && !/\b(this|the) (site|website|portfolio|page|assistant|chat)\b/.test(text);
+    const aboutPerson = /\b(he|his|him|muhammad|hussain|you|your)\b/.test(text);
+    const short = text.trim().split(" ").length <= 7;
+    const elsewhere = named || interests.length > 0 || intent("blog") || intent("services") || intent("education");
+    const refersBack = subject !== undefined && !elsewhere && aspect !== undefined && (pointsBack || (short && !aboutPerson));
+
+    if (/\b(another|different|next|other) (project|one)\b|\bsomething else\b/.test(text) && !elsewhere) return withCorrections(answerPick(kb, context));
+
+    const target = projectHits.found.length === 1 ? projectHits.found[0].project : undefined;
+    if (target) return withCorrections(answerProject(target, aspect === "more" ? "more" : aspect));
+    if (subject && !elsewhere && (refersBack || (pointsBack && short))) {
+      const project = subject.kind === "project" ? kb.projects.find((item) => item.slug === subject.slug) : undefined;
+      if (subject.kind === "fyp") return withCorrections(answerFinalYearProject(kb, aspect));
+      if (project) return withCorrections(answerProject(project, aspect));
+    }
+
+    /* ---- Outside the portfolio */
+
+    const offTopic = named ? undefined : OFF_TOPIC.find(({ pattern }) => pattern.test(rest));
+    if (offTopic) return withCorrections(answerOffTopic(context, offTopic.suggest));
+
+    /* ---- The site itself */
+
+    const where = projectHits.found.length ? null : answerNavigation(kb, text);
+    if (/\bplayground\b/.test(text)) return withCorrections(answerPlayground());
+    if (where) return withCorrections(where);
+    if (/\b(what makes|different about|special about|unique about)\b.*\b(portfolio|site|website)\b|\b(portfolio|site|website) (different|special|unique)\b|\b(this|the|his|your) (portfolio|site|website)\b.*\b(built|made|created|stack|technolog\w*|use[sd]?)\b|\b(built|made|created)\b.*\bthis (portfolio|site|website)\b/.test(text))
+      return withCorrections(answerPortfolio(kb));
+
+    if (ASKS_SOURCE.test(text) && !PROFILE_LINK_ONLY.test(text)) return withCorrections(answerLinkList(kb, "source"));
+    if (ASKS_DEMO.test(text) && !/\b(rbac|games?|play)\b/.test(text)) return withCorrections(answerLinkList(kb, "demo"));
 
     // Hiring, pricing and profile-link questions come first: they often name
     // a technology ("available for full-stack roles?") but want contact info.
@@ -1015,16 +1470,13 @@ export function createAnswerer(kb: KnowledgeBase) {
 
     // A project mentioned by name wins over everything else.
     if (projectHits.found.length) {
-      const picked = projectHits.found.slice(0, 2).map((hit) => hit.project);
-      const parts = picked.map((project) => answerProject(project));
+      const parts = projectHits.found.slice(0, 2).map((hit) => answerProject(hit.project));
       return withCorrections({
+        ...parts[0],
         blocks: parts.flatMap((part) => part.blocks),
         links: parts.flatMap((part) => part.links),
-        followUps: ["Which projects show full-stack work?", "Show me animation projects", "What are you working on now?"],
-        trace: trace("project", "high", {
-          terms: picked.map((p) => p.name),
-          matches: picked.map((p) => ({ label: p.name, score: 1 })),
-        }),
+        followUps: projectHits.found.slice(0, 2).map((hit) => `What technologies were used in ${hit.project.name}?`),
+        trace: trace("project", "high", { terms: projectHits.found.map((hit) => hit.project.name) }),
       });
     }
 
@@ -1033,6 +1485,16 @@ export function createAnswerer(kb: KnowledgeBase) {
     }
 
     if (/\bmern\b/.test(text)) return withCorrections(answerMern(kb));
+
+    /* ---- Skills by strength or by group */
+
+    const asksProjects = /\b(projects?|built|case stud(y|ies))\b/.test(rest);
+    if (/\b(strongest|strong|best|top|main|core|key) (technical |tech )?(skills?|technolog\w+|expertise|strengths?|stack)\b|\bbest at\b|\bstrengths?\b|\bskills best\b/.test(rest)) return withCorrections(answerStrongest(kb));
+    if (!asksProjects && !knownHits.found.length && !unlisted.length && !intent("blog")) {
+      const asksSkills = /\b(technolog\w*|tech|skills?|stack|tools?|tooling|frameworks?|librar\w+|languages?|databases?|devops|cloud|deployments?|deploy|hosting)\b/.test(rest);
+      const group = asksSkills ? SKILL_TOPICS.find(({ pattern }) => pattern.test(rest)) : undefined;
+      if (group) return withCorrections(answerSkillGroup(kb, group.categories, CLOUD.test(rest)));
+    }
 
     if (intent("blog") && !intent("projects")) return withCorrections(answerBlog(kb, text));
 
@@ -1047,9 +1509,17 @@ export function createAnswerer(kb: KnowledgeBase) {
       return withCorrections(answerTech(kb, knownHits.found, unlisted, intent("projects")));
     }
 
+    if (/\bacademic (background|qualifications?|record|history)\b|\bqualifications?\b/.test(rest)) return withCorrections(answerEducation(kb, false));
     if (intent("ai")) return withCorrections(answerEducation(kb, true));
 
-    if (intent("demo")) return withCorrections(answerDemos());
+    if (intent("demo")) return withCorrections(answerDemos(text));
+    if (/\b(interests?|interested in|hobby|hobbies|passionate|passions?|enjoys?|free time)\b/.test(rest)) return withCorrections(answerInterests(kb));
+    if (/\bintern(ship|ships)?\b/.test(rest)) return withCorrections(answerWork(kb, true));
+    if (/\b(responsib\w+|duties|contributions?)\b/.test(rest)) return withCorrections(answerWork(kb, false));
+    if (/\bwhat (does|do|did) (he|you|muhammad|hussain|muhammad hussain) do\b/.test(rest)) return withCorrections(answerExperience(kb));
+    if (/\b(recommend|suggest)\b/.test(rest) && !interests.length && intent("projects")) return withCorrections(answerPick(kb, context));
+    // "What technologies were used?" or "what problem does the project solve?" with no project in mind.
+    if (aspect && aspect !== "more" && !aboutPerson && !interests.length && /\b(were used|was used|the project|the problem|this project|it)\b/.test(rest)) return withCorrections(answerWhichProject(kb));
     if (interests.length) return withCorrections(answerRecommend(kb, interests));
     if (intent("contact")) return withCorrections(answerContact(kb));
     if (intent("education")) return withCorrections(answerEducation(kb, false));
@@ -1060,6 +1530,31 @@ export function createAnswerer(kb: KnowledgeBase) {
     if (intent("projects")) return withCorrections(answerProjectsOverview(kb));
     if (intent("intro")) return withCorrections(answerIntro(kb));
 
-    return fallback(kb, rest, corrections);
+    return fallback(kb, rest, corrections, context);
+  }
+
+  /** A greeting or Roman Urdu wrapped around a question is acknowledged before the answer. */
+  return function reply(rawQuery: string, context: ChatContext = EMPTY_CONTEXT): Answer {
+    const result = answer(rawQuery, context);
+    const { intent, confidence } = result.trace;
+    if (intent.startsWith("small talk") || intent === "empty" || intent === "guardrail") return result;
+    const base = normalise(rawQuery.slice(0, MAX_QUERY_LENGTH));
+    const talk = matchSmallTalk(base);
+    const roman = isRomanUrdu(base);
+    const failed = confidence === "none" || intent === "off topic";
+    const lead = [
+      talk?.lead,
+      roman ? (failed ? vary(ROMAN_FAILED, context, intent) : vary(ROMAN_LEADS, context, intent)) : undefined,
+    ].filter(Boolean);
+    if (!lead.length) return result;
+    // A failed answer in Roman Urdu replaces the English wording; the site's content itself is in English.
+    const blocks = roman && failed ? result.blocks.slice(1) : result.blocks;
+    return { ...result, blocks: [{ type: "text", text: lead.join(" ") }, ...blocks] };
   };
 }
+
+const ROMAN_LEADS = ["Ji zaroor! Tafseel English mein hai:", "Ye lijiye:", "Bilkul, dekhiye:"];
+const ROMAN_FAILED = [
+  "Maazrat, iska jawab is portfolio mein nahi hai. Main projects, skills, experience aur articles ke bare mein bata sakta hoon. Inmein se kuch poochhein:",
+  "Ye mere dairay se bahar hai, aur main andaza nahi lagana chahta. Ye sawal pooch sakte hain:",
+];
