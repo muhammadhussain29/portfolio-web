@@ -3,7 +3,7 @@ import "server-only";
 /**
  * In-memory sliding-window rate limiter.
  *
- * Limitation (documented in CONTACT_SETUP.md): state lives in the memory of a
+ * Limitation (documented in the README): state lives in the memory of a
  * single server instance. On serverless or multi-instance hosting each
  * instance counts separately and counts reset on cold starts. For stricter
  * guarantees, back `take()` with a shared store such as Redis.

@@ -19,13 +19,18 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The README is the only document kept in this folder, so `next dev` shouldn't
+  // recreate AGENTS.md.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   cacheComponents: true,
   // Blog Markdown is read from disk by `use cache` loaders; make sure the
   // files ship with the server output for any background revalidation.
   outputFileTracingIncludes: {
     "/blog": ["./src/content/blog/**/*"],
     "/blog/**": ["./src/content/blog/**/*"],
+    "/api/blog-index": ["./src/content/blog/**/*"],
+    "/api/assistant": ["./src/content/blog/**/*"],
     "/sitemap.xml": ["./src/content/blog/**/*"],
     "/rss.xml": ["./src/content/blog/**/*"],
   },
