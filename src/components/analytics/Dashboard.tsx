@@ -1,18 +1,9 @@
 "use client";
 
-import { Info, KeyRound, LockKeyhole, RefreshCw, TriangleAlert } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Info, LockKeyhole, RefreshCw, TriangleAlert } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GOATCOUNTER_ORIGIN, IGNORE_KEY } from "@/lib/analytics/config";
-import {
-  AnalyticsError,
-  daysAgo,
-  loadRecentDays,
-  loadReport,
-  type ApiErrorKind,
-  type DateRange,
-  type DayCount,
-  type Report,
-} from "@/lib/analytics/goatcounter";
+import { ANALYTICS_API, daysAgo, toTimes, type DateRange, type ErrorBody, type ErrorKind, type Problem, type Report } from "@/lib/analytics/report";
 import { cn } from "@/utils/cn";
 import { TrafficChart } from "./TrafficChart";
 
@@ -22,9 +13,6 @@ export interface DashboardProps {
   onLock?: () => void;
 }
 
-/** The API key stays in this tab: sessionStorage is cleared when the tab closes. */
-const KEY_STORAGE = "analytics:key";
-
 const PRESETS = [
   { id: "today", label: "Today", days: 0 },
   { id: "7d", label: "7 days", days: 6 },
@@ -33,13 +21,38 @@ const PRESETS = [
   { id: "12m", label: "12 months", days: 364 },
 ] as const;
 
-const ERRORS: Record<ApiErrorKind, string> = {
-  key: "GoatCounter didn't accept that API key. Check it and connect again.",
-  permission: "This API key can't read statistics. Create one with the “Read statistics” permission.",
+const ERRORS: Partial<Record<ErrorKind, string>> = {
+  "no-token": "GOATCOUNTER_API_TOKEN isn't set on the server. Add a token with the “Read statistics” permission and restart it.",
+  key: "GoatCounter didn't accept the API token. Check GOATCOUNTER_API_TOKEN on the server and restart it.",
+  permission: "The API token can't read statistics. Create one with the “Read statistics” permission.",
   busy: "GoatCounter is limiting requests at the moment. Wait a few seconds and refresh.",
-  network: "GoatCounter couldn't be reached. Check your connection, or whether a blocker is stopping the request.",
-  response: "GoatCounter sent an answer this page doesn't understand. Try again later.",
+  network: "The server couldn't reach GoatCounter. Try again in a moment.",
+  request: "That date range isn't valid. Choose at most two years.",
 };
+const SITE_ERROR = "This site's server didn't answer as expected. Try again in a moment.";
+
+const describe = ({ endpoint, status, message }: Problem) =>
+  `${endpoint} ${status ? `answered ${status}` : "gave no answer"}${message ? `: ${message}` : ""}`;
+
+class LoadError extends Error {
+  constructor(readonly body: ErrorBody | null) {
+    super("The statistics didn't load");
+  }
+}
+
+async function fetchReport(range: DateRange, signal: AbortSignal): Promise<Report> {
+  const query = new URLSearchParams(toTimes(range));
+  // A range that already covers the last 30 days doesn't need another request for them.
+  if (range.from > daysAgo(29) || range.to < daysAgo(0)) {
+    const recent = toTimes({ from: daysAgo(29), to: daysAgo(0) });
+    query.set("recentStart", recent.start);
+    query.set("recentEnd", recent.end);
+  }
+  const response = await fetch(`${ANALYTICS_API}?${query}`, { signal, cache: "no-store" });
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok || !body) throw new LoadError(body as ErrorBody | null);
+  return body as Report;
+}
 
 const UNAVAILABLE = [
   { title: "IP addresses", body: "GoatCounter doesn't store them, so there are none to show." },
@@ -50,8 +63,6 @@ const UNAVAILABLE = [
 const number = new Intl.NumberFormat("en-GB");
 const card = "rounded-3xl border border-border bg-surface p-5 card-shadow sm:p-6";
 const input = "h-10 rounded-xl border border-border bg-surface-muted/60 px-3 text-sm text-foreground";
-const primaryButton =
-  "inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-60";
 const quietButton =
   "inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-muted disabled:opacity-60";
 
@@ -96,7 +107,8 @@ function Panel({ title, note, children }: { title: string; note?: string; childr
   );
 }
 
-function BarList({ rows, empty }: { rows: { name: string; count: number; title?: string }[]; empty: string }) {
+function BarList({ rows, empty }: { rows: { name: string; count: number; title?: string }[] | null | undefined; empty: string }) {
+  if (!rows) return <p className="text-sm leading-relaxed text-muted">Unavailable</p>;
   if (!rows.length) return <p className="text-sm leading-relaxed text-muted">{empty}</p>;
   const max = Math.max(...rows.map((row) => row.count));
   return (
@@ -165,9 +177,6 @@ function Header({ children }: { children?: ReactNode }) {
 /* ----------------------------------------------------------- Dashboard */
 
 export function Dashboard({ titles, onLock }: DashboardProps) {
-  const [key, setKey] = useState(() => readStorage("sessionStorage", KEY_STORAGE));
-  const [connectError, setConnectError] = useState<ApiErrorKind | null>(null);
-
   const lock = (
     <button type="button" onClick={onLock} className={quietButton}>
       <LockKeyhole aria-hidden className="size-4" />
@@ -175,37 +184,15 @@ export function Dashboard({ titles, onLock }: DashboardProps) {
     </button>
   );
 
-  const forget = useCallback((reason: ApiErrorKind | null) => {
-    writeStorage("sessionStorage", KEY_STORAGE, "");
-    setConnectError(reason);
-    setKey("");
-  }, []);
-
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-      {!GOATCOUNTER_ORIGIN ? (
+      {GOATCOUNTER_ORIGIN ? (
+        <Statistics titles={titles} lock={lock} onSignedOut={onLock} />
+      ) : (
         <>
           <Header>{lock}</Header>
           <NotConnected />
         </>
-      ) : !key ? (
-        <>
-          <Header>{lock}</Header>
-          <KeyForm
-            error={connectError}
-            onConnect={(value) => {
-              writeStorage("sessionStorage", KEY_STORAGE, value);
-              setConnectError(null);
-              setKey(value);
-            }}
-          />
-          <div className="mt-6">
-            <OwnVisits />
-          </div>
-          <Unavailable />
-        </>
-      ) : (
-        <Statistics origin={GOATCOUNTER_ORIGIN} apiKey={key} titles={titles} lock={lock} onForget={forget} />
       )}
     </div>
   );
@@ -234,70 +221,15 @@ function NotConnected() {
   );
 }
 
-function KeyForm({ error, onConnect }: { error: ApiErrorKind | null; onConnect: (key: string) => void }) {
-  const [value, setValue] = useState("");
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    if (value.trim()) onConnect(value.trim());
-  };
-  return (
-    <form onSubmit={onSubmit} className={cn(card, "mt-8 max-w-xl")}>
-      <h2 className="flex items-center gap-2 font-semibold tracking-tight text-foreground">
-        <KeyRound aria-hidden className="size-4 text-accent" />
-        Connect to GoatCounter
-      </h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted">
-        Paste an API key that has only the “Read statistics” permission. It is sent to GoatCounter alone and kept until you close this tab.
-      </p>
-      <label htmlFor="api-key" className="mt-5 block text-sm font-medium text-foreground">
-        API key
-      </label>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <input
-          id="api-key"
-          type="password"
-          autoComplete="off"
-          spellCheck={false}
-          required
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          aria-describedby={error ? "api-key-error" : undefined}
-          className={cn(input, "min-w-0 flex-1 basis-56")}
-        />
-        <button type="submit" className={primaryButton}>
-          Connect
-        </button>
-      </div>
-      {error ? (
-        <p id="api-key-error" role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">
-          {ERRORS[error]}
-        </p>
-      ) : null}
-    </form>
-  );
-}
-
-function Statistics({
-  origin,
-  apiKey,
-  titles,
-  lock,
-  onForget,
-}: {
-  origin: string;
-  apiKey: string;
-  titles: DashboardProps["titles"];
-  lock: ReactNode;
-  onForget: (reason: ApiErrorKind | null) => void;
-}) {
+function Statistics({ titles, lock, onSignedOut }: { titles: DashboardProps["titles"]; lock: ReactNode; onSignedOut?: () => void }) {
   const [range, setRange] = useState<DateRange>(() => ({ from: daysAgo(29), to: daysAgo(0) }));
   const [preset, setPreset] = useState<string>("30d");
   const [custom, setCustom] = useState(range);
   const [reload, setReload] = useState(0);
-  const [data, setData] = useState<{ report: Report; recent: DayCount[]; at: Date } | null>(null);
+  const [data, setData] = useState<{ report: Report; at: Date } | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<ApiErrorKind | null>(null);
-  const forget = useRef(onForget);
+  const [error, setError] = useState<ErrorBody | null>(null);
+  const signedOut = useRef(onSignedOut);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -305,29 +237,31 @@ function Statistics({
       setLoading(true);
       setError(null);
       try {
-        const report = await loadReport(origin, apiKey, range, controller.signal);
-        // A range that already covers the last 30 days doesn't need a second request for them.
-        const covered = range.from <= daysAgo(29) && range.to >= daysAgo(0);
-        const recent = covered ? report.days : await loadRecentDays(origin, apiKey, controller.signal);
-        setData({ report, recent, at: new Date() });
+        const report = await fetchReport(range, controller.signal);
+        setData({ report, at: new Date() });
       } catch (cause) {
         if (controller.signal.aborted) return;
-        const kind = cause instanceof AnalyticsError ? cause.kind : "response";
-        if (kind === "key" || kind === "permission") return forget.current(kind);
-        setError(kind);
+        const body = cause instanceof LoadError ? cause.body : null;
+        // The session ended: back to the password.
+        if (body?.error === "signin") return signedOut.current?.();
+        setError(body ?? { error: "response" });
       }
       if (!controller.signal.aborted) setLoading(false);
     })();
     return () => controller.abort();
-  }, [origin, apiKey, range, reload]);
+  }, [range, reload]);
 
   const report = data?.report;
   const today = daysAgo(0);
   const since = (from: string, field: "visits" | "visitors") =>
-    data ? data.recent.filter((day) => day.day >= from && day.day <= today).reduce((sum, day) => sum + day[field], 0) : 0;
+    report?.recent?.filter((day) => day.day >= from && day.day <= today).reduce((sum, day) => sum + day[field], 0) ?? null;
+  const visitorsSince = (from: string) => {
+    const count = since(from, "visitors");
+    return count === null ? undefined : `${number.format(count)} visitors`;
+  };
 
   const pick = (known: Record<string, string>) =>
-    (report?.pages ?? []).filter((page) => known[page.path]).slice(0, 8).map((page) => ({ name: known[page.path], count: page.count, title: page.path }));
+    report?.pages?.filter((page) => known[page.path]).slice(0, 8).map((page) => ({ name: known[page.path], count: page.count, title: page.path }));
 
   return (
     <>
@@ -335,10 +269,6 @@ function Statistics({
         <button type="button" onClick={() => setReload((count) => count + 1)} disabled={loading} className={quietButton}>
           <RefreshCw aria-hidden className={cn("size-4", loading && "motion-safe:animate-spin")} />
           Refresh
-        </button>
-        <button type="button" onClick={() => onForget(null)} className={quietButton}>
-          <KeyRound aria-hidden className="size-4" />
-          Forget key
         </button>
         {lock}
       </Header>
@@ -350,9 +280,26 @@ function Statistics({
       {error ? (
         <div role="alert" className="mt-4 flex gap-3 rounded-2xl border border-border bg-surface p-5 text-sm text-muted-foreground">
           <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-400" />
-          <p>
-            {ERRORS[error]} {data ? "The figures below are from the last successful update." : null}
-          </p>
+          <div className="min-w-0">
+            <p>
+              {ERRORS[error.error] ?? SITE_ERROR} {data ? "The figures below are from the last successful update." : null}
+            </p>
+            {error.problem ? <p className="mt-1 font-mono text-xs break-words text-muted">{describe(error.problem)}</p> : null}
+          </div>
+        </div>
+      ) : null}
+
+      {!error && report?.problems.length ? (
+        <div role="alert" className="mt-4 flex gap-3 rounded-2xl border border-border bg-surface p-5 text-sm text-muted-foreground">
+          <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-400" />
+          <div className="min-w-0">
+            <p>GoatCounter refused part of the request, so some figures are unavailable.</p>
+            <ul className="mt-1 font-mono text-xs break-words text-muted">
+              {report.problems.map((problem, index) => (
+                <li key={index}>{describe(problem)}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       ) : null}
 
@@ -367,9 +314,9 @@ function Statistics({
       ) : (
         <>
           <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Tile label="Page visits today" value={since(today, "visits")} hint={`${number.format(since(today, "visitors"))} visitors`} />
-            <Tile label="Page visits, last 7 days" value={since(daysAgo(6), "visits")} hint={`${number.format(since(daysAgo(6), "visitors"))} visitors`} />
-            <Tile label="Page visits, last 30 days" value={since(daysAgo(29), "visits")} hint={`${number.format(since(daysAgo(29), "visitors"))} visitors`} />
+            <Tile label="Page visits today" value={since(today, "visits")} hint={visitorsSince(today)} />
+            <Tile label="Page visits, last 7 days" value={since(daysAgo(6), "visits")} hint={visitorsSince(daysAgo(6))} />
+            <Tile label="Page visits, last 30 days" value={since(daysAgo(29), "visits")} hint={visitorsSince(daysAgo(29))} />
           </dl>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -412,12 +359,14 @@ function Statistics({
           <div aria-busy={loading} className={cn("mt-5 transition-opacity", loading && "opacity-50")}>
             <dl className="grid grid-cols-2 gap-3">
               <Tile label="Unique visitors" value={data.report.visitors} hint="Counted once per 8 hours" />
-              <Tile label="Page visits" value={data.report.visits} hint="Each page once per visitor, per 8 hours" />
+              <Tile label="Page visits" value={data.report.visits} hint="Page views, each page once per visitor per 8 hours" />
             </dl>
 
             <section aria-labelledby="traffic-title" className={cn(card, "mt-4")}>
               <h2 id="traffic-title" className="mb-3 font-semibold tracking-tight text-foreground">Traffic</h2>
-              {data.report.visits > 0 ? (
+              {!data.report.days ? (
+                <p className="py-10 text-center text-sm text-muted">Unavailable</p>
+              ) : data.report.visits ? (
                 <TrafficChart days={data.report.days} />
               ) : (
                 <p className="py-10 text-center text-sm text-muted">No visits were recorded in this period.</p>
@@ -426,7 +375,7 @@ function Statistics({
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               <Panel title="Popular pages" note={data.report.morePages ? "From the 100 most visited paths" : "By page visits"}>
-                <BarList rows={data.report.pages.slice(0, 8).map((page) => ({ name: page.path, count: page.count, title: page.path }))} empty="No pages in this period." />
+                <BarList rows={data.report.pages?.slice(0, 8).map((page) => ({ name: page.path, count: page.count, title: page.path }))} empty="No pages in this period." />
               </Panel>
               <Panel title="Popular projects" note="By page visits">
                 <BarList rows={pick(titles.projects)} empty="No case studies were opened in this period." />

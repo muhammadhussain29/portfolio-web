@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import type { DayCount } from "@/lib/analytics/goatcounter";
+import type { DayCount } from "@/lib/analytics/report";
 import { cn } from "@/utils/cn";
 
 const MAX_BARS = 92;

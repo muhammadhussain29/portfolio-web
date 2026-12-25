@@ -1,9 +1,9 @@
 /**
- * Settings for the visitor analytics.
+ * Public settings for the visitor analytics.
  *
- * Everything here ends up in the browser bundle, so nothing here may be secret.
- * The GoatCounter API key in particular must never become a NEXT_PUBLIC_ value:
- * the owner types it into the dashboard instead.
+ * Everything here ends up in the browser bundle, so nothing here may be secret. The
+ * API token and the page's password are read on the server only (goatcounter.ts and
+ * session.ts) and must never become NEXT_PUBLIC_ values.
  */
 
 export const ANALYTICS_PATH = "/private-analytics";
@@ -36,11 +36,3 @@ export const VISITOR_EVENT = "site-visit";
 
 /** Set in localStorage by the dashboard to leave the owner's own browser out of the numbers. */
 export const IGNORE_KEY = "analytics:ignore";
-
-/**
- * SHA-256 of the dashboard password. This is a curtain, not a lock: the check runs
- * in the browser, where anyone can read this hash or step around it. What protects
- * the statistics is the GoatCounter API key.
- */
-const DEFAULT_PASSWORD_SHA256 = "e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7";
-export const PASSWORD_SHA256 = (process.env.NEXT_PUBLIC_ANALYTICS_PASSWORD_SHA256?.trim() || DEFAULT_PASSWORD_SHA256).toLowerCase();

@@ -2,7 +2,7 @@
 
 import { LockKeyhole } from "lucide-react";
 import { useState, useSyncExternalStore, type ComponentType, type FormEvent } from "react";
-import { PASSWORD_SHA256 } from "@/lib/analytics/config";
+import { ANALYTICS_API, type ErrorBody, type ErrorKind } from "@/lib/analytics/report";
 import type { DashboardProps } from "./Dashboard";
 
 const UNLOCKED_KEY = "analytics:unlocked";
@@ -16,15 +16,31 @@ function wasUnlocked(): boolean {
   }
 }
 
-async function sha256(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+const ERRORS: Partial<Record<ErrorKind, string>> = {
+  password: "That password isn't right.",
+  attempts: "Too many wrong passwords. Try again in ten minutes.",
+  "no-password": "No password is set on the server. Add ANALYTICS_PASSWORD to its settings and restart it.",
+};
+
+/** Returns an error message, or nothing when the server accepted the password. */
+async function signIn(password: string): Promise<string | undefined> {
+  try {
+    const response = await fetch(ANALYTICS_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    if (response.ok) return undefined;
+    const body = (await response.json().catch(() => null)) as ErrorBody | null;
+    return (body && ERRORS[body.error]) || "Signing in didn't work. Try again.";
+  } catch {
+    return "The site couldn't be reached. Check your connection and try again.";
+  }
 }
 
 /**
- * Keeps casual visitors out of the dashboard. This is not authentication: it runs
- * in the browser and can be bypassed there. The statistics themselves need the
- * GoatCounter API key, which is not part of this site.
+ * The sign-in form. The server checks the password and guards the statistics; the
+ * remembered flag here only decides whether to ask for the password again.
  */
 export function AnalyticsGate({ titles }: DashboardProps) {
   const remembered = useSyncExternalStore(noSubscribe, wasUnlocked, () => false);
@@ -51,12 +67,11 @@ export function AnalyticsGate({ titles }: DashboardProps) {
     event.preventDefault();
     if (busy) return;
     if (remembered) return void open();
-    if (!window.crypto?.subtle) {
-      setError("This page needs HTTPS (or localhost) to check the password.");
-      return;
-    }
-    if ((await sha256(password)) !== PASSWORD_SHA256) {
-      setError("That password isn't right.");
+    setBusy(true);
+    const problem = await signIn(password);
+    if (problem) {
+      setError(problem);
+      setBusy(false);
       return;
     }
     try {
@@ -71,13 +86,14 @@ export function AnalyticsGate({ titles }: DashboardProps) {
     return (
       <Dashboard
         titles={titles}
-        onLock={() => {
+        onLock={async () => {
+          // Even if this fails, the cookie expires by itself.
+          await fetch(ANALYTICS_API, { method: "DELETE" }).catch(() => undefined);
           try {
             window.sessionStorage.removeItem(UNLOCKED_KEY);
           } catch {
             // Nothing was stored.
           }
-          // A full reload also drops the API key held in memory.
           window.location.reload();
         }}
       />

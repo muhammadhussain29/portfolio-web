@@ -1,52 +1,32 @@
-import { VISITOR_EVENT } from "./config";
+import "server-only";
+import { GOATCOUNTER_ORIGIN, VISITOR_EVENT } from "./config";
+import type { DayCount, ErrorKind, NamedCount, Problem, Report } from "./report";
 
-/** Browser client for the GoatCounter statistics API (https://www.goatcounter.com/help/api). */
+/**
+ * Server client for the GoatCounter statistics API (https://www.goatcounter.com/help/api).
+ * The token is read from GOATCOUNTER_API_TOKEN and never leaves the server.
+ */
 
-/** The API allows four requests a second, and each call costs two: the browser's CORS preflight counts as well. */
-const REQUEST_GAP_MS = 550;
+/** The API allows four requests a second. */
+const REQUEST_GAP_MS = 300;
 const RETRY_GAP_MS = 1200;
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 15_000;
 const MAX_PATHS = 100;
 
-export type ApiErrorKind = "key" | "permission" | "busy" | "network" | "response";
+export interface Times {
+  start: string;
+  end: string;
+}
 
 export class AnalyticsError extends Error {
-  constructor(readonly kind: ApiErrorKind) {
+  constructor(
+    readonly kind: ErrorKind,
+    readonly problem?: Problem,
+  ) {
     super(kind);
     this.name = "AnalyticsError";
   }
-}
-
-export interface DateRange {
-  /** Local calendar days, YYYY-MM-DD, both included. */
-  from: string;
-  to: string;
-}
-
-export interface DayCount {
-  day: string;
-  visits: number;
-  visitors: number;
-}
-
-export interface NamedCount {
-  name: string;
-  count: number;
-}
-
-export interface Report {
-  visits: number;
-  visitors: number;
-  days: DayCount[];
-  /** Pages by visits, most visited first. */
-  pages: { path: string; count: number }[];
-  morePages: boolean;
-  /** These four count visitors, not page visits. */
-  referrers: NamedCount[];
-  browsers: NamedCount[];
-  systems: NamedCount[];
-  devices: NamedCount[];
 }
 
 interface DailyStat {
@@ -66,68 +46,64 @@ interface StatsResponse {
   stats: { id?: string; name: string; count: number }[] | null;
 }
 
-/* ------------------------------------------------------------- Dates */
+const readToken = () => process.env.GOATCOUNTER_API_TOKEN?.trim() ?? "";
 
-const pad = (value: number) => String(value).padStart(2, "0");
-export const toDay = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-
-export function daysAgo(count: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() - count);
-  return toDay(date);
+/** Requests of every open dashboard share one queue, so together they stay under the limit. */
+let nextSlot = 0;
+async function takeSlot(gap: number) {
+  const now = Date.now();
+  const slot = Math.max(now, nextSlot);
+  nextSlot = slot + gap;
+  if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
 }
 
-function rangeParams({ from, to }: DateRange): Record<string, string> {
-  return {
-    start: new Date(`${from}T00:00:00`).toISOString(),
-    end: new Date(`${to}T23:59:59`).toISOString().replace(/\.\d+Z$/, "Z"),
-  };
+/** GoatCounter's own explanation, shortened, and never with the token in it. */
+function explain(body: string, token: string): string {
+  let message = "";
+  try {
+    const parsed = JSON.parse(body) as { error?: unknown; errors?: unknown };
+    message = typeof parsed.error === "string" ? parsed.error : parsed.errors ? JSON.stringify(parsed.errors) : "";
+  } catch {
+    message = /^\s*</.test(body) ? "" : body;
+  }
+  return message.replaceAll(token, "[token]").replace(/\s+/g, " ").trim().slice(0, 200);
 }
 
-/* ----------------------------------------------------------- Requests */
-
-const wait = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    if (signal.aborted) return reject(signal.reason);
-    const stop = () => {
-      window.clearTimeout(timer);
-      reject(signal.reason);
-    };
-    const timer = window.setTimeout(() => {
-      signal.removeEventListener("abort", stop);
-      resolve();
-    }, ms);
-    signal.addEventListener("abort", stop, { once: true });
-  });
-
-function createClient(origin: string, key: string, signal: AbortSignal) {
-  return async function get<T extends object>(path: string, params: Record<string, string>): Promise<T> {
-    for (let attempt = 0; ; attempt++) {
-      await wait(attempt ? RETRY_GAP_MS : REQUEST_GAP_MS, signal);
-      let response: Response;
-      try {
-        response = await fetch(`${origin}/api/v0/stats/${path}?${new URLSearchParams(params)}`, {
-          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
-          credentials: "omit",
-          cache: "no-store",
-        });
-      } catch {
-        signal.throwIfAborted();
-        // A rate-limited preflight reaches the page as a plain network error, so try again first.
-        if (attempt < MAX_RETRIES) continue;
-        throw new AnalyticsError("network");
-      }
-      if (response.status === 429 && attempt < MAX_RETRIES) continue;
-      if (response.status === 429) throw new AnalyticsError("busy");
-      if (response.status === 401) throw new AnalyticsError("key");
-      if (response.status === 403) throw new AnalyticsError("permission");
-      if (!response.ok) throw new AnalyticsError("response");
-      const body: unknown = await response.json().catch(() => null);
-      if (typeof body !== "object" || body === null) throw new AnalyticsError("response");
-      return body as T;
+async function get<T extends object>(path: string, params: Record<string, string>, signal: AbortSignal): Promise<T> {
+  const token = readToken();
+  const endpoint = `/api/v0/stats/${path}`;
+  for (let attempt = 0; ; attempt++) {
+    await takeSlot(attempt ? RETRY_GAP_MS : REQUEST_GAP_MS);
+    signal.throwIfAborted();
+    let response: Response;
+    let body: string;
+    try {
+      response = await fetch(`${GOATCOUNTER_ORIGIN}${endpoint}?${new URLSearchParams(params)}`, {
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+        cache: "no-store",
+      });
+      body = await response.text();
+    } catch {
+      signal.throwIfAborted();
+      throw new AnalyticsError("network", { endpoint, status: 0, message: "" });
     }
-  };
+    if (response.status === 429 && attempt < MAX_RETRIES) continue;
+
+    let parsed: unknown = null;
+    if (response.ok) {
+      try {
+        parsed = JSON.parse(body);
+      } catch {
+        // Reported below as an answer that isn't JSON.
+      }
+      if (typeof parsed === "object" && parsed !== null) return parsed as T;
+    }
+    const problem: Problem = { endpoint, status: response.status, message: response.ok ? "The answer is not JSON" : explain(body, token) };
+    console.error(JSON.stringify({ scope: "analytics", ...problem }));
+    const kinds: Record<number, ErrorKind> = { 401: "key", 403: "permission", 429: "busy" };
+    throw new AnalyticsError(kinds[response.status] ?? "response", problem);
+  }
 }
 
 const DEVICE_NAMES: Record<string, string> = {
@@ -138,51 +114,66 @@ const DEVICE_NAMES: Record<string, string> = {
   unknown: "Unknown",
 };
 
-const named = (response: StatsResponse, fallback: string): NamedCount[] =>
-  (response.stats ?? []).filter((row) => row.count > 0).map((row) => ({ name: row.name || fallback, count: row.count }));
+const named = (response: StatsResponse | null, name: (row: { id?: string; name: string }) => string): NamedCount[] | null =>
+  response && (response.stats ?? []).filter((row) => row.count > 0).map((row) => ({ name: name(row), count: row.count }));
 
-function mergeDays(total: TotalResponse, visitors: DailyStat[]): DayCount[] {
-  const byDay = new Map(visitors.map((row) => [row.day, row.daily]));
+function mergeDays(total: TotalResponse | null, event: HitsResponse | null): DayCount[] | null {
+  if (!total || !event) return null;
+  const visitors = new Map(findVisitors(event)?.stats?.map((row) => [row.day, row.daily]));
   // The daily totals include events. The visitor event is the only one this site sends.
   return (total.stats ?? []).map(({ day, daily }) => {
-    const count = byDay.get(day) ?? 0;
+    const count = visitors.get(day) ?? 0;
     return { day, visits: Math.max(0, daily - count), visitors: count };
   });
 }
 
-/** Loads one date range. Requests run one after another to stay under the rate limit. */
-export async function loadReport(origin: string, key: string, range: DateRange, signal: AbortSignal): Promise<Report> {
-  const get = createClient(origin, key, signal);
-  const dates = rangeParams(range);
-  const perVisitor = { ...dates, include_paths: VISITOR_EVENT, path_by_name: "true", limit: "8" };
+const findVisitors = (event: HitsResponse | null) => event?.hits?.find((hit) => hit.path === VISITOR_EVENT);
 
-  const total = await get<TotalResponse>("total", dates);
-  const event = await get<HitsResponse>("hits", { ...perVisitor, limit: "1" });
-  const hits = await get<HitsResponse>("hits", { ...dates, limit: String(MAX_PATHS) });
-  const referrers = await get<StatsResponse>("toprefs", perVisitor);
-  const browsers = await get<StatsResponse>("browsers", perVisitor);
-  const systems = await get<StatsResponse>("systems", perVisitor);
-  const sizes = await get<StatsResponse>("sizes", perVisitor);
-
-  const visitorHit = event.hits?.find((hit) => hit.path === VISITOR_EVENT);
-  return {
-    visits: total.total - total.total_events,
-    visitors: visitorHit?.count ?? 0,
-    days: mergeDays(total, visitorHit?.stats ?? []),
-    pages: (hits.hits ?? []).filter((hit) => !hit.event && hit.count > 0).map(({ path, count }) => ({ path, count })),
-    morePages: hits.more,
-    referrers: named(referrers, "Direct or unknown"),
-    browsers: named(browsers, "Unknown"),
-    systems: named(systems, "Unknown"),
-    devices: (sizes.stats ?? []).filter((row) => row.count > 0).map((row) => ({ name: DEVICE_NAMES[row.id ?? ""] ?? "Unknown", count: row.count })),
+/**
+ * Loads one range, and the last 30 days when the range doesn't cover them. If
+ * GoatCounter refuses a single request, that part becomes null and is listed under
+ * `problems`. Errors that concern every request (key, limit, network) are thrown.
+ */
+export async function loadReport(range: Times, recentRange: Times | null, signal: AbortSignal): Promise<Report> {
+  if (!GOATCOUNTER_ORIGIN || !readToken()) throw new AnalyticsError("no-token");
+  const problems: Problem[] = [];
+  const part = async <T extends object>(path: string, params: Record<string, string>): Promise<T | null> => {
+    try {
+      return await get<T>(path, params, signal);
+    } catch (error) {
+      if (!(error instanceof AnalyticsError) || error.kind !== "response" || !error.problem) throw error;
+      problems.push(error.problem);
+      return null;
+    }
   };
-}
 
-/** Daily counts for the last 30 days, for the figures that ignore the date filter. */
-export async function loadRecentDays(origin: string, key: string, signal: AbortSignal): Promise<DayCount[]> {
-  const get = createClient(origin, key, signal);
-  const dates = rangeParams({ from: daysAgo(29), to: daysAgo(0) });
-  const total = await get<TotalResponse>("total", dates);
-  const event = await get<HitsResponse>("hits", { ...dates, include_paths: VISITOR_EVENT, path_by_name: "true", limit: "1" });
-  return mergeDays(total, event.hits?.find((hit) => hit.path === VISITOR_EVENT)?.stats ?? []);
+  const onlyVisitors = { include_paths: VISITOR_EVENT, path_by_name: "true" };
+  const perVisitor = { ...range, ...onlyVisitors, limit: "8" };
+
+  const total = await part<TotalResponse>("total", { ...range });
+  const event = await part<HitsResponse>("hits", { ...perVisitor, limit: "1" });
+  const hits = await part<HitsResponse>("hits", { ...range, limit: String(MAX_PATHS) });
+  const referrers = await part<StatsResponse>("toprefs", perVisitor);
+  const browsers = await part<StatsResponse>("browsers", perVisitor);
+  const systems = await part<StatsResponse>("systems", perVisitor);
+  const sizes = await part<StatsResponse>("sizes", perVisitor);
+
+  const days = mergeDays(total, event);
+  const recent = recentRange
+    ? mergeDays(await part<TotalResponse>("total", { ...recentRange }), await part<HitsResponse>("hits", { ...recentRange, ...onlyVisitors, limit: "1" }))
+    : days;
+
+  return {
+    visits: total && total.total - total.total_events,
+    visitors: event && (findVisitors(event)?.count ?? 0),
+    days,
+    pages: hits && (hits.hits ?? []).filter((hit) => !hit.event && hit.count > 0).map(({ path, count }) => ({ path, count })),
+    morePages: hits?.more ?? false,
+    referrers: named(referrers, (row) => row.name || "Direct or unknown"),
+    browsers: named(browsers, (row) => row.name || "Unknown"),
+    systems: named(systems, (row) => row.name || "Unknown"),
+    devices: named(sizes, (row) => DEVICE_NAMES[row.id ?? ""] ?? "Unknown"),
+    recent,
+    problems,
+  };
 }
