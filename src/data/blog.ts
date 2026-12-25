@@ -26,9 +26,19 @@ export const BLOG_COVERS = [
   "decision-trees",
   "rtl",
   "accessibility",
+  "balancing",
+  "circuit",
+  "rate-limit",
+  "cache",
+  "streams",
+  "webhooks",
+  "transactions",
+  "graph",
+  "testing",
+  "pipeline",
 ] as const satisfies readonly BlogCover[];
 
-/** Articles shown before "Load more" on /blog. */
+/** Articles per page on /blog. */
 export const BLOG_PAGE_SIZE = 9;
 
 export const BLOG_INTRO = {

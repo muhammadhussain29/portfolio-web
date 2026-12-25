@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import type { Post, PostMeta } from "@/types";
 import { parseFrontmatter, type Frontmatter } from "./frontmatter";
 import { estimateReading, renderMarkdown } from "./markdown";
+import { normalise, type ArticleIndex } from "./search";
 
 /**
  * Articles live in src/content/blog/<slug>.md. The file name is the slug.
@@ -84,4 +85,21 @@ export async function getPost(slug: string): Promise<Post | null> {
   const { file, frontmatter, body } = await readSource(slug);
   const { html, headings } = await renderMarkdown(body, file);
   return { ...toMeta(slug, frontmatter, body), html, headings };
+}
+
+/** Search index of the published articles: headings plus each distinct word once. */
+export async function getArticleIndex(): Promise<ArticleIndex> {
+  "use cache";
+  cacheLife("max");
+
+  const index: ArticleIndex = {};
+  for (const { slug } of await getAllPosts()) {
+    const { body } = await readSource(slug);
+    const prose = body.replace(/^```.*$/gm, "");
+    index[slug] = {
+      headings: [...prose.matchAll(/^#{2,3}\s+(.+)$/gm)].map(([, text]) => text.replace(/[`*]/g, "").trim()),
+      words: [...new Set(normalise(prose).split(" "))].filter((word) => word.length > 1).join(" "),
+    };
+  }
+  return index;
 }

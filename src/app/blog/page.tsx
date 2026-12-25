@@ -14,7 +14,6 @@ import { BLOG_CATEGORIES, BLOG_INTRO, BLOG_PAGE_SIZE } from "@/data/blog";
 import { getAllPosts } from "@/lib/blog/posts";
 import { formatDate, getFeaturedPost, uniqueTags } from "@/lib/blog/utils";
 import { PERSON_ID, WEBSITE_ID, absoluteUrl, jsonLdGraph, pageMetadata } from "@/lib/seo";
-import { delay } from "@/utils/style";
 
 export const metadata = pageMetadata({
   title: "Blog",
@@ -43,6 +42,48 @@ export default async function BlogPage() {
     count: posts.filter((post) => post.category === name).length,
   })).filter((item) => item.count > 0);
 
+  const featuredCard = featured ? (
+    <section aria-labelledby="featured-title">
+      <h2 id="featured-title" className="sr-only">
+        Featured article
+      </h2>
+      <article className="group relative grid grid-cols-1 gap-2 overflow-hidden rounded-3xl border border-border bg-surface p-2 card-shadow transition-[border-color] duration-500 hover:border-border-strong lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <BlogCover post={featured} size="feature" priority className="h-60 sm:h-72 lg:h-full lg:min-h-[22rem]" />
+        <div className="flex flex-col p-5 sm:p-8">
+          <p className="text-sm text-muted">
+            <span className="font-medium text-accent">Featured</span>
+            <span aria-hidden className="mx-2 text-border-strong">
+              /
+            </span>
+            {featured.category}
+          </p>
+          <h3 className="mt-3 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-3xl">
+            <Link
+              href={`/blog/${featured.slug}`}
+              className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none group-focus-within:underline group-focus-within:underline-offset-4"
+            >
+              {featured.title}
+            </Link>
+          </h3>
+          <p className="mt-4 leading-relaxed text-muted">{featured.subtitle}</p>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
+            <p className="flex flex-wrap gap-x-3 text-sm text-muted">
+              <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time>
+              <span aria-hidden className="text-border-strong">
+                /
+              </span>
+              <span>{featured.readingMinutes} min read</span>
+            </p>
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+              Read article
+              <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </span>
+          </div>
+        </div>
+      </article>
+    </section>
+  ) : null;
+
   return (
     <>
       <Navbar active="blog" />
@@ -63,75 +104,29 @@ export default async function BlogPage() {
         />
 
         <Container className="pb-20 sm:pb-28">
-          {featured ? (
-            <section aria-labelledby="featured-title" className="motion-rise" style={delay(300)}>
-              <h2 id="featured-title" className="sr-only">
-                Featured article
-              </h2>
-              <article className="group relative grid grid-cols-1 gap-2 overflow-hidden rounded-3xl border border-border bg-surface p-2 card-shadow transition-[border-color] duration-500 hover:border-border-strong lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-                <BlogCover post={featured} size="feature" priority className="h-60 sm:h-72 lg:h-full lg:min-h-[22rem]" />
-                <div className="flex flex-col p-5 sm:p-8">
-                  <p className="text-sm text-muted">
-                    <span className="font-medium text-accent">Featured</span>
-                    <span aria-hidden className="mx-2 text-border-strong">
-                      /
-                    </span>
-                    {featured.category}
-                  </p>
-                  <h3 className="mt-3 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-3xl">
-                    <Link
-                      href={`/blog/${featured.slug}`}
-                      className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none group-focus-within:underline group-focus-within:underline-offset-4"
-                    >
-                      {featured.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-4 leading-relaxed text-muted">{featured.subtitle}</p>
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
-                    <p className="flex flex-wrap gap-x-3 text-sm text-muted">
-                      <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time>
-                      <span aria-hidden className="text-border-strong">
-                        /
-                      </span>
-                      <span>{featured.readingMinutes} min read</span>
-                    </p>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
-                      Read article
-                      <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-                    </span>
-                  </div>
-                </div>
-              </article>
-            </section>
-          ) : null}
 
-          <section aria-labelledby="all-articles-title" className="mt-16 sm:mt-20">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <h2 id="all-articles-title" className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                All articles
-              </h2>
-              <a
-                href="/rss.xml"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <Rss aria-hidden className="size-4" />
-                RSS feed
-              </a>
-            </div>
-            {posts.length > 0 ? (
-              <BlogExplorer
-                posts={cards}
-                categories={categories}
-                tags={uniqueTags(posts).slice(0, 12)}
-                pageSize={BLOG_PAGE_SIZE}
-                {...(featured ? { featuredSlug: featured.slug } : {})}
-              />
-            ) : (
-              <p className="rounded-3xl border border-dashed border-border-strong px-6 py-12 text-center text-muted">
-                The first articles are on their way.
-              </p>
-            )}
-          </section>
+          {posts.length > 0 ? (
+            <BlogExplorer
+              posts={cards}
+              categories={categories}
+              tags={uniqueTags(posts)}
+              pageSize={BLOG_PAGE_SIZE}
+              {...(featured ? { featured: { slug: featured.slug, card: featuredCard } } : {})}
+            />
+          ) : (
+            <p className="rounded-3xl border border-dashed border-border-strong px-6 py-12 text-center text-muted">
+              The first articles are on their way.
+            </p>
+          )}
+          <p className="mt-10 text-center">
+            <a
+              href="/rss.xml"
+              className="inline-flex min-h-6 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Rss aria-hidden className="size-4" />
+              RSS feed
+            </a>
+          </p>
         </Container>
       </main>
       <Footer />
