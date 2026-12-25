@@ -18,8 +18,14 @@ function parseOrigin(value: string | undefined): string | null {
   }
 }
 
-/** The GoatCounter site, or null while no provider is connected. Inlined at build time. */
+/**
+ * The GoatCounter site, or null while no provider is connected. Inlined at build time.
+ * The variable may hold the site address or its /count endpoint.
+ */
 export const GOATCOUNTER_ORIGIN = parseOrigin(process.env.NEXT_PUBLIC_GOATCOUNTER_URL);
+
+/** GoatCounter's official counting script. Its origin is allowed in next.config.ts. */
+export const GOATCOUNTER_SCRIPT = "https://gc.zgo.at/count.js";
 
 /**
  * Event sent next to the first page of a visit. GoatCounter counts a path once per

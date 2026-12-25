@@ -2,13 +2,29 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { ANALYTICS_PATH, GOATCOUNTER_ORIGIN, IGNORE_KEY, VISITOR_EVENT } from "@/lib/analytics/config";
+import { ANALYTICS_PATH, GOATCOUNTER_ORIGIN, GOATCOUNTER_SCRIPT, IGNORE_KEY, VISITOR_EVENT } from "@/lib/analytics/config";
+
+/** The parts of GoatCounter's count.js used here: https://www.goatcounter.com/help/js */
+interface GoatCounter {
+  no_onload?: boolean;
+  no_events?: boolean;
+  allow_local?: boolean;
+  get_data?: (vars?: object) => Record<string, unknown>;
+  count?: (vars: { path: string; title: string; referrer: string; event?: boolean }) => void;
+}
+
+declare global {
+  interface Window {
+    goatcounter?: GoatCounter;
+  }
+}
 
 /** Long enough for the new page's title to be in place. */
 const SETTLE_MS = 400;
 const LOCAL_HOST = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])/;
 
-let firstPage = true;
+let script: Promise<GoatCounter | null> | undefined;
+let lastPath: string | undefined;
 
 function shouldCount(pathname: string): boolean {
   if (!GOATCOUNTER_ORIGIN || pathname.startsWith(ANALYTICS_PATH)) return false;
@@ -20,36 +36,69 @@ function shouldCount(pathname: string): boolean {
   try {
     return window.localStorage.getItem(IGNORE_KEY) !== "1";
   } catch {
-    return true;
+    // count.js reads localStorage too and would throw.
+    return false;
   }
 }
 
-function send(params: Record<string, string>) {
-  const url = `${GOATCOUNTER_ORIGIN}/count?${new URLSearchParams(params)}`;
-  // Never let statistics get in the visitor's way: failures are ignored.
-  if (!navigator.sendBeacon?.(url)) void fetch(url, { method: "POST", mode: "no-cors", keepalive: true }).catch(() => undefined);
+/** Adds count.js once per page load. Resolves to null if it is blocked or offline. */
+function loadScript(): Promise<GoatCounter | null> {
+  script ??= new Promise((resolve) => {
+    // Next.js changes pages without reloading, so the tracker counts them itself.
+    window.goatcounter = { no_onload: true, no_events: true, allow_local: true };
+    const element = document.createElement("script");
+    element.async = true;
+    element.src = GOATCOUNTER_SCRIPT;
+    element.dataset.goatcounter = `${GOATCOUNTER_ORIGIN}/count`;
+    element.onerror = () => resolve(null);
+    element.onload = () => {
+      const counter = window.goatcounter;
+      const getData = counter?.get_data;
+      if (!counter?.count || !getData) return resolve(null);
+      // count.js adds the query string to every hit. It can hold personal details, so drop it.
+      counter.get_data = (vars) => ({ ...getData(vars), q: "" });
+      resolve(counter);
+    };
+    document.head.append(element);
+  });
+  return script;
+}
+
+function externalReferrer(): string {
+  try {
+    return new URL(document.referrer).origin === window.location.origin ? "" : document.referrer;
+  } catch {
+    return "";
+  }
 }
 
 /**
- * Tells GoatCounter which page was opened: path, title, screen size and, for the
+ * Tells GoatCounter which page was opened: path, title, screen width and, for the
  * first page, the referring site. No cookies, no identifiers and no query strings.
- * Does nothing until NEXT_PUBLIC_GOATCOUNTER_URL is set.
+ * Does nothing until NEXT_PUBLIC_GOATCOUNTER_URL is set, and a blocked script or
+ * a failed request never affects the page.
  */
 export function VisitTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
     if (!shouldCount(pathname)) return;
-    const timer = window.setTimeout(() => {
-      const size = `${window.screen.width},${window.screen.height},${window.devicePixelRatio || 1}`;
-      const common = { s: size, rnd: Math.random().toString(36).slice(2, 8) };
+    let active = true;
+    // Strict Mode's extra effect run is cancelled here before anything is sent.
+    const timer = window.setTimeout(async () => {
+      const counter = await loadScript();
+      if (!active || !counter?.count || pathname === lastPath) return;
+      const first = lastPath === undefined;
+      lastPath = pathname;
       // document.referrer doesn't change on client navigation, so only the first page reports it.
-      const referrer = firstPage && document.referrer && new URL(document.referrer).origin !== window.location.origin ? document.referrer : "";
-      send({ p: pathname, t: document.title, ...(referrer ? { r: referrer } : {}), ...common });
-      if (firstPage) send({ p: VISITOR_EVENT, t: "Site visit", e: "true", ...(referrer ? { r: referrer } : {}), ...common });
-      firstPage = false;
+      const referrer = first ? externalReferrer() : "";
+      counter.count({ path: pathname, title: document.title, referrer });
+      if (first) counter.count({ path: VISITOR_EVENT, title: "Site visit", referrer, event: true });
     }, SETTLE_MS);
-    return () => window.clearTimeout(timer);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [pathname]);
 
   return null;
