@@ -2,13 +2,23 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+/** The visitor analytics host, if one is connected. */
+function analyticsOrigin(): string {
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_GOATCOUNTER_URL?.trim() ?? "");
+    return /^https?:$/.test(url.protocol) ? ` ${url.origin}` : "";
+  } catch {
+    return "";
+  }
+}
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self'${analyticsOrigin()}${isDev ? " ws: wss:" : ""}`,
   "frame-src 'self' https://challenges.cloudflare.com",
   "frame-ancestors 'self'",
   "object-src 'none'",
@@ -39,7 +49,8 @@ const nextConfig: NextConfig = {
   // Security headers. The CSP is static (no nonces), because a nonce-based CSP
   // would force every page to render dynamically. 'unsafe-inline' for scripts is
   // therefore needed for Next's inline bootstrap and the theme script; every
-  // other directive is strict. Cloudflare Turnstile is the only third party.
+  // other directive is strict. The only third parties are Cloudflare Turnstile and,
+  // when it is configured, the GoatCounter analytics host.
   async headers() {
     return [
       {
@@ -50,8 +61,12 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
+      },
+      {
+        source: "/private-analytics",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
     ];
   },

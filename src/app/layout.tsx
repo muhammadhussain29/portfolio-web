@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { ChatWidget } from "@/components/assistant/ChatWidget";
+import { VisitTracker } from "@/components/analytics/VisitTracker";
 import { GamesLauncher } from "@/components/games/GamesLauncher";
 import { IS_SITE_URL_CONFIGURED, SITE_CONFIG, SITE_URL } from "@/lib/config";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -98,10 +99,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Floating controls, mounted once so they survive navigation. Layers: buttons
           and games panel 40, navbar 50, chat panel 70, skip link 100.
         */}
-        {/* Both read the pathname, which isn't known while prerendering unlisted slugs. */}
+        {/* All three read the pathname, which isn't known while prerendering unlisted slugs. */}
         <Suspense fallback={null}>
           <GamesLauncher />
           <ChatWidget />
+          <VisitTracker />
         </Suspense>
       </body>
     </html>

@@ -58,6 +58,7 @@ pnpm dev                     # http://localhost:3000
 | `CONTACT_TO_EMAIL` | Optional inbox. Defaults to the address in `src/data/profile.ts` |
 | `CONTACT_IP_HEADER` | The header in which your proxy passes the visitor's IP, for the per-visitor limit |
 | `CONTACT_ALLOWED_ORIGINS` | Extra origins that may submit the form |
+| `NEXT_PUBLIC_GOATCOUNTER_URL` | Optional, cookie-free visit counts with [GoatCounter](https://www.goatcounter.com). Set it **before** building |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile. Set both to turn it on |
 
 Without email settings the form says that it isn't configured and shows the email address instead. Rate limits are kept in memory, so they reset on a restart and aren't shared between server instances.
