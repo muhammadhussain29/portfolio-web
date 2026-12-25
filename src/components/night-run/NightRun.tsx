@@ -46,7 +46,7 @@ function toastFor(event: RunEvent): string | null {
     case "chai":
       return event.horn ? `Chai +${event.points}, horn ready` : `Chai +${event.points}`;
     case "horn-blocked":
-      return "No room to move over";
+      return { empty: "Horn empty, grab a chai", nobody: "Nobody ahead to move", "no-room": "No room to move over" }[event.reason];
     case "sunrise":
       return "Sunrise! +1,000";
     default:
@@ -86,6 +86,10 @@ export function NightRun() {
   const run = useRef<Run>(createRun());
   const audio = useRef<NightRunAudio | null>(null);
   const toastId = useRef(0);
+  /** Seconds of animation, kept across pauses so nothing jumps. */
+  const clock = useRef(0);
+  /** Canvas pixels per CSS pixel. Lowered for good on devices that can't keep up. */
+  const sharpness = useRef(2);
 
   /** Reacts to things that happened in the run: sound and a short message. */
   const report = useCallback((events: RunEvent[]) => {
@@ -154,16 +158,17 @@ export function NightRun() {
     let height = 0;
     let frame = 0;
     let previous = 0;
-    let clock = 0;
     let sinceHud = 0;
     let sinceCrash = 0;
     let resumeLeft = RESUME_SECONDS;
+    let pace = 1000 / 60;
+    let frames = 0;
 
     const paint = () => {
       if (!width || !height) return;
       sprites ??= createSprites();
-      const shake = run.current.crashed ? Math.max(0, 1 - sinceCrash / 0.6) : 0;
-      drawFrame({ ctx, sprites, width, height, calm }, run.current, clock, shake);
+      const shake = run.current.crashed && status === "playing" ? Math.max(0, 1 - sinceCrash / 0.6) : 0;
+      drawFrame({ ctx, sprites, width, height, calm }, run.current, clock.current, shake);
     };
 
     const finish = () => {
@@ -175,9 +180,19 @@ export function NightRun() {
 
     const tick = (now: number) => {
       // A long frame (tab switch, slow device) slows the game instead of skipping ahead.
-      const dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0;
+      const elapsed = previous ? now - previous : 0;
+      const dt = Math.min(0.05, elapsed / 1000);
       previous = now;
-      clock += dt;
+      clock.current += dt;
+      if (elapsed && elapsed < 250) {
+        pace += (elapsed - pace) * 0.04;
+        if (++frames > 60 && pace > 23 && Math.min(sharpness.current, window.devicePixelRatio || 1) > 1) {
+          sharpness.current = Math.max(1, Math.min(sharpness.current, window.devicePixelRatio) - 0.5);
+          pace = 1000 / 60;
+          frames = 0;
+          resize();
+        }
+      }
 
       if (status === "resuming") {
         resumeLeft -= dt;
@@ -209,7 +224,7 @@ export function NightRun() {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      const ratio = Math.min(sharpness.current, window.devicePixelRatio || 1);
       width = rect.width;
       height = rect.height;
       canvas.width = Math.round(width * ratio);
@@ -270,9 +285,12 @@ export function NightRun() {
       const key = event.key.toLowerCase();
 
       if (status === "playing") {
-        if (key === "arrowleft" || key === "a") turn(-1);
-        else if (key === "arrowright" || key === "d") turn(1);
-        else if ((key === " " && !onControl) || key === "arrowup" || key === "w" || key === "h") {
+        // One press is one lane, however long the key is held.
+        if (key === "arrowleft" || key === "a") {
+          if (!event.repeat) turn(-1);
+        } else if (key === "arrowright" || key === "d") {
+          if (!event.repeat) turn(1);
+        } else if ((key === " " && !onControl) || key === "arrowup" || key === "w" || key === "h") {
           if (!event.repeat) horn();
         } else if (key === "p" || key === "escape") pause();
         else if (key !== "arrowdown") return;

@@ -13,8 +13,10 @@ export const VIEW_DISTANCE = 260;
 /** Everyone else drives at one speed, so gaps between rows never close up. */
 export const TRAFFIC_SPEED = 17;
 export const PLAYER_LENGTH = 4;
-/** Lane changes per second. */
-const STEER_RATE = 6.5;
+/** Steering eases in and out: top sideways speed, how hard it aims for the lane, how fast it responds. */
+const STEER_SPEED = 8.5;
+const STEER_AIM = 17;
+const STEER_RESPONSE = 42;
 /** Overlap below this many lanes counts as contact; forgiving on purpose. */
 const HIT_WIDTH = 0.58;
 export const MAX_HORNS = 3;
@@ -58,6 +60,8 @@ export interface Run {
   speed: number;
   lane: number;
   x: number;
+  /** Sideways speed in lanes per second. */
+  vx: number;
   score: number;
   combo: number;
   comboLeft: number;
@@ -78,7 +82,7 @@ export type RunEvent =
   | { type: "close"; points: number; combo: number }
   | { type: "chai"; points: number; horn: boolean }
   | { type: "horn" }
-  | { type: "horn-blocked" }
+  | { type: "horn-blocked"; reason: "empty" | "nobody" | "no-room" }
   | { type: "sunrise" }
   | { type: "crash" };
 
@@ -91,6 +95,7 @@ export function createRun(): Run {
     speed: speedAt(0),
     lane: 1,
     x: 1,
+    vx: 0,
     score: 0,
     combo: 1,
     comboLeft: 0,
@@ -195,12 +200,13 @@ export function hornTarget(run: Run): Vehicle | undefined {
 
 /** Asks the vehicle ahead to change lanes. Costs a charge only when it can. */
 export function honk(run: Run): RunEvent {
-  const target = run.horns > 0 ? hornTarget(run) : undefined;
-  if (!target) return { type: "horn-blocked" };
+  if (run.horns === 0) return { type: "horn-blocked", reason: "empty" };
+  const target = hornTarget(run);
+  if (!target) return { type: "horn-blocked", reason: "nobody" };
   const room = [target.lane - 1, target.lane + 1].find(
     (lane) => lane >= 0 && lane < LANES && !run.vehicles.some((other) => other.row === target.row && other.id !== target.id && other.lane === lane),
   );
-  if (room === undefined) return { type: "horn-blocked" };
+  if (room === undefined) return { type: "horn-blocked", reason: "no-room" };
   target.lane = room;
   target.weave = null;
   run.horns -= 1;
@@ -236,7 +242,9 @@ function advance(run: Run, dt: number, random: Random, events: RunEvent[]): void
   const closing = run.speed - TRAFFIC_SPEED;
   run.distance += travelled;
   run.score += travelled;
-  run.x += clamp(run.lane - run.x, -STEER_RATE * dt, STEER_RATE * dt);
+  const wanted = clamp((run.lane - run.x) * STEER_AIM, -STEER_SPEED, STEER_SPEED);
+  run.vx += (wanted - run.vx) * Math.min(1, STEER_RESPONSE * dt);
+  run.x = clamp(run.x + run.vx * dt, 0, LANES - 1);
 
   run.comboLeft = Math.max(0, run.comboLeft - dt);
   if (run.comboLeft === 0) run.combo = 1;

@@ -1,5 +1,5 @@
 import { PLAYER_LENGTH, SUNRISE_AT, VEHICLE_LENGTH, VIEW_DISTANCE, type Run } from "./engine";
-import type { SceneryKind, Sprite, SpriteSet } from "./sprites";
+import type { SceneryKind, Solid, Sprite, SpriteSet } from "./sprites";
 
 /**
  * Draws one frame. The road is a perspective projection of a path that bends
@@ -15,6 +15,10 @@ const PLAYER_Z = 9;
 /** Where the player's car is drawn: a little closer than its bumper. */
 const CAR_Z = PLAYER_Z - PLAYER_LENGTH * 0.35;
 const NEAR = 3.2;
+/** Vehicle bodies are cut off here, well outside the picture. */
+const BODY_NEAR = 0.6;
+/** Metres over which distant things fade in, so nothing pops up on the horizon. */
+const FADE_IN = 45;
 const FAR = VIEW_DISTANCE + PLAYER_Z;
 const SAMPLES = 64;
 
@@ -51,6 +55,8 @@ const LIGHTS: Light[] = [
   { at: 9600, top: [44, 38, 92], middle: [142, 70, 118], horizon: [255, 150, 92], night: 0.34 },
 ];
 const DAY_LENGTH = 9600;
+/** Overdraw on every side, in pixels. */
+const EDGE = 24;
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const mixRgb = (a: RGB, b: RGB, t: number): RGB => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
@@ -110,8 +116,9 @@ function drawSky(view: View, light: Light, horizon: number, camera: Camera) {
   sky.addColorStop(0, css(light.top));
   sky.addColorStop(0.62, css(light.middle));
   sky.addColorStop(1, css(light.horizon));
+  // Everything reaches past the edges, so a crash can shake the picture.
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, width, horizon + 40);
+  ctx.fillRect(-EDGE, -EDGE, width + EDGE * 2, horizon + 40 + EDGE);
 
   const drift = bendSlope(camera.d) * width * 0.9;
 
@@ -132,6 +139,7 @@ function drawSky(view: View, light: Light, horizon: number, camera: Camera) {
     const x = width * (0.16 + moon * 0.6) - drift * 0.5;
     const y = horizon * (0.62 - Math.sin(moon * Math.PI) * 0.4);
     const r = Math.max(9, horizon * 0.065);
+    ctx.globalAlpha = Math.min(1, moon * 9, (1 - moon) * 9);
     ctx.fillStyle = "rgb(255 244 214 / 0.1)";
     ctx.beginPath();
     ctx.arc(x, y, r * 2.1, 0, Math.PI * 2);
@@ -140,6 +148,7 @@ function drawSky(view: View, light: Light, horizon: number, camera: Camera) {
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalAlpha = 1;
   }
   if (light.at > 3700) {
     const climb = Math.min(1, (light.at - 3700) / 1400) * (light.at > 7000 ? Math.max(0, 1 - (light.at - 7000) / 2300) : 1);
@@ -149,12 +158,14 @@ function drawSky(view: View, light: Light, horizon: number, camera: Camera) {
     const glow = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 4.5);
     glow.addColorStop(0, "rgb(255 226 160 / 0.75)");
     glow.addColorStop(1, "rgb(255 200 130 / 0)");
+    ctx.globalAlpha = Math.min(1, climb * 5);
     ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, horizon + 30);
+    ctx.fillRect(-EDGE, -EDGE, width + EDGE * 2, horizon + 30 + EDGE);
     ctx.fillStyle = "#fff1c9";
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   // Low hills, sliding with the bends.
@@ -164,12 +175,12 @@ function drawSky(view: View, light: Light, horizon: number, camera: Camera) {
   ] as const) {
     ctx.fillStyle = css(mixRgb(light.horizon, [92, 72, 74], tone));
     ctx.beginPath();
-    ctx.moveTo(0, horizon + 40);
-    for (let x = 0; x <= width + 16; x += 16) {
+    ctx.moveTo(-32, horizon + 40);
+    for (let x = -32; x <= width + 32; x += 16) {
       const p = (x + drift * depth) / width;
       ctx.lineTo(x, horizon + 3 - horizon * height * (0.45 + 0.3 * Math.sin(p * 5.1 + depth * 9) + 0.25 * Math.sin(p * 11.7 + depth * 4)));
     }
-    ctx.lineTo(width, horizon + 40);
+    ctx.lineTo(width + 32, horizon + 40);
     ctx.fill();
   }
 }
@@ -184,7 +195,7 @@ function drawRoad(view: View, camera: Camera, light: Light) {
   ground.addColorStop(0.25, "rgb(190 150 106)");
   ground.addColorStop(1, "rgb(164 124 84)");
   ctx.fillStyle = ground;
-  ctx.fillRect(0, horizonY, width, height - horizonY);
+  ctx.fillRect(-EDGE, horizonY, width + EDGE * 2, height - horizonY + EDGE);
 
   const ribbon = (from: number, to: number, fill: string) => {
     ctx.fillStyle = fill;
@@ -220,8 +231,8 @@ function drawRoad(view: View, camera: Camera, light: Light) {
   };
 
   // Scrub on the verge gives the ground its speed.
-  strips(-30, -ROAD_HALF - SHOULDER, 16, 8, 150, "rgb(120 92 58 / 0.13)");
-  strips(ROAD_HALF + SHOULDER, 30, 16, 8, 150, "rgb(120 92 58 / 0.13)");
+  strips(-150, -ROAD_HALF - SHOULDER, 16, 8, 230, "rgb(120 92 58 / 0.13)");
+  strips(ROAD_HALF + SHOULDER, 150, 16, 8, 230, "rgb(120 92 58 / 0.13)");
 
   ribbon(-ROAD_HALF - SHOULDER, ROAD_HALF + SHOULDER, "#8c7f74");
   ribbon(-ROAD_HALF, ROAD_HALF, "#565260");
@@ -229,7 +240,7 @@ function drawRoad(view: View, camera: Camera, light: Light) {
   for (const side of [-1, 1]) {
     ribbon(side * (ROAD_HALF - 0.32), side * (ROAD_HALF - 0.12), "#f2c230");
     strips(side * (ROAD_HALF + 0.05), side * (ROAD_HALF + 0.5), 6, 3, 130, "#f3efe2");
-    strips(side * (LANE_WIDTH / 2) - 0.09, side * (LANE_WIDTH / 2) + 0.09, 12, 5, 190, "#efeadf");
+    strips(side * (LANE_WIDTH / 2) - 0.09, side * (LANE_WIDTH / 2) + 0.09, 12, 5, FAR, "#efeadf");
   }
   return horizonY;
 }
@@ -299,13 +310,144 @@ function sceneryAt(slot: number): { kind: SceneryKind; side: number; offset: num
   return { kind: roll > 0.62 ? "palm" : "keekar", side, offset: 5 + hash(slot + 7) * 16 };
 }
 
+const glows = new Map<string, HTMLCanvasElement>();
+
+/** Soft light. Each colour is painted once and then scaled, which is far cheaper than a gradient per lamp. */
 function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alpha: number) {
   if (r < 0.6 || alpha <= 0.01) return;
-  const gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
-  gradient.addColorStop(0, `rgb(${color} / ${alpha})`);
-  gradient.addColorStop(1, `rgb(${color} / 0)`);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  let image = glows.get(color);
+  if (!image) {
+    image = document.createElement("canvas");
+    image.width = image.height = 128;
+    const paint = image.getContext("2d");
+    if (!paint) return;
+    const gradient = paint.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, `rgb(${color})`);
+    gradient.addColorStop(1, `rgb(${color} / 0)`);
+    paint.fillStyle = gradient;
+    paint.fillRect(0, 0, 128, 128);
+    glows.set(color, image);
+  }
+  const before = ctx.globalAlpha;
+  ctx.globalAlpha = before * alpha;
+  ctx.drawImage(image, x - r, y - r, r * 2, r * 2);
+  ctx.globalAlpha = before;
+}
+
+const tones = new Map<string, string>();
+
+/** A flat colour darkened like the sprites are at night. `dim` separates a side from the roof. */
+function toneOf(color: string, night: number, dim: number): string {
+  const level = Math.round(night * 0.86 * 24) / 24;
+  const key = `${color}${level}${dim}`;
+  let tone = tones.get(key);
+  if (!tone) {
+    if (tones.size > 600) tones.clear();
+    const value = parseInt(color.slice(1), 16);
+    const rgb: RGB = [((value >> 16) & 255) * dim, ((value >> 8) & 255) * dim, (value & 255) * dim];
+    tone = css(mixRgb(rgb, [13, 14, 44], level));
+    tones.set(key, tone);
+  }
+  return tone;
+}
+
+/**
+ * Side and roof of a vehicle whose rear is at `z`. Its painted rear goes on top.
+ * `stretch` shortens it: tall phone screens look down from higher up, where a
+ * full-length car would tower over its own flat rear.
+ */
+function drawSolids(ctx: CanvasRenderingContext2D, camera: Camera, solids: Solid[], x: number, z: number, night: number, stretch = 1) {
+  const face = (color: string, corners: [number, number, number][]) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (const [cx, cy, cz] of corners) {
+      const p = project(camera, cx, cy, cz);
+      ctx.lineTo(p.x, p.y);
+    }
+    ctx.fill();
+  };
+  for (const solid of solids) {
+    const near = Math.max(BODY_NEAR, z + solid.from * stretch);
+    const end = z + solid.to * stretch;
+    if (end <= near) continue;
+    const left = x - solid.half;
+    const right = x + solid.half;
+    // Bends shift what the camera sees, so compare against the projected centre line.
+    const eye = camera.x - (bend(camera.d + near) - bend(camera.d) - bendSlope(camera.d) * near);
+    const edge = left > eye ? left : right < eye ? right : null;
+    if (edge !== null) {
+      face(toneOf(solid.side, night, 0.8), [
+        [edge, solid.bottom, near],
+        [edge, solid.top, near],
+        [edge, solid.top, end],
+        [edge, solid.bottom, end],
+      ]);
+    }
+    if (solid.roof && solid.top < camera.height) {
+      face(toneOf(solid.roof, night, 0.92), [
+        [left, solid.top, near],
+        [right, solid.top, near],
+        [right, solid.top, end],
+        [left, solid.top, end],
+      ]);
+    }
+  }
+}
+
+let beamProfile: HTMLCanvasElement | null = null;
+
+/** Headlights on the road: thin soft-edged slices that follow its bends. */
+function drawBeam(ctx: CanvasRenderingContext2D, camera: Camera, x: number, strength: number) {
+  if (!beamProfile) {
+    beamProfile = document.createElement("canvas");
+    beamProfile.width = 128;
+    beamProfile.height = 1;
+    const paint = beamProfile.getContext("2d");
+    if (!paint) return;
+    for (let i = 0; i < 128; i++) {
+      const across = Math.abs(i - 63.5) / 63.5;
+      paint.fillStyle = `rgb(255 232 176 / ${Math.pow(Math.cos((across * Math.PI) / 2), 2)})`;
+      paint.fillRect(i, 0, 1, 1);
+    }
+  }
+  const from = PLAYER_Z + 0.5;
+  const to = 95;
+  const slices = 48;
+  const before = ctx.globalAlpha;
+  let bottom = Math.round(project(camera, x, 0, from).y);
+  for (let i = 0; i < slices; i++) {
+    const t = (i + 1) / slices;
+    const z = from * Math.pow(to / from, t);
+    const p = project(camera, x, 0, z);
+    const top = Math.round(p.y);
+    if (top >= bottom) continue;
+    const w = (1.8 + t * 6.2) * p.scale;
+    ctx.globalAlpha = before * strength * 0.3 * Math.min(1, t * 6) * Math.pow(1 - t, 1.3);
+    ctx.drawImage(beamProfile, p.x - w, top, w * 2, bottom - top);
+    bottom = top;
+  }
+  ctx.globalAlpha = before;
+}
+
+/** Sparks flying off a crash. `t` runs from 0 to 1. */
+function drawSparks(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, t: number) {
+  ctx.lineCap = "round";
+  ctx.lineWidth = Math.max(1.5, scale * 0.035);
+  ctx.globalAlpha = 1 - t;
+  for (let i = 0; i < 22; i++) {
+    const angle = -Math.PI * (0.05 + hash(i + 900) * 0.9);
+    const reach = scale * (0.8 + hash(i + 940) * 2.4) * (1 - Math.pow(1 - t, 2));
+    const fall = scale * 1.6 * t * t;
+    const px = x + Math.cos(angle) * reach;
+    const py = y + Math.sin(angle) * reach + fall;
+    const tail = scale * 0.22 * (1 - t);
+    ctx.strokeStyle = i % 3 ? "#ffcf3f" : "#fff6dc";
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px - Math.cos(angle) * tail, py - Math.sin(angle) * tail);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 }
 
 /* ------------------------------------------------------------------- Frame */
@@ -329,18 +471,39 @@ export function drawFrame(view: View, run: Run, clock: number, shake: number): v
 
   ctx.save();
   if (shake > 0 && !calm) ctx.translate(Math.sin(clock * 71) * shake * 9, Math.cos(clock * 57) * shake * 6);
-  ctx.clearRect(-20, -20, width + 40, height + 40);
+  ctx.clearRect(-EDGE, -EDGE, width + EDGE * 2, height + EDGE * 2);
 
-  const lamps: (() => void)[] = [];
   const far = project(camera, 0, 0, FAR);
   drawSky(view, light, far.y, camera);
   drawRoad(view, camera, light);
   // Night falls on the ground here; sprites carry their own shade.
   if (light.night > 0.01) {
     ctx.fillStyle = `rgb(${NIGHT_TINT} / ${light.night * 0.86})`;
-    ctx.fillRect(-20, far.y, width + 40, height - far.y + 20);
+    ctx.fillRect(-EDGE, far.y, width + EDGE * 2, height - far.y + EDGE);
   }
 
+  const lampStrength = Math.min(1, light.night * 1.7);
+  /** Adds light. Called while an item is drawn, so anything nearer still covers it. */
+  const shine = (paint: () => void) => {
+    if (lampStrength <= 0.05) return;
+    const before = ctx.globalAlpha;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = before * lampStrength;
+    paint();
+    ctx.globalAlpha = before;
+    ctx.globalCompositeOperation = "source-over";
+  };
+  const fadeIn = (z: number) => Math.max(0, Math.min(1, (FAR - z) / FADE_IN));
+
+  // The road's own light comes first, under every vehicle.
+  const beam = Math.max(0, light.night - 0.1);
+  if (beam > 0) {
+    ctx.globalCompositeOperation = "lighter";
+    drawBeam(ctx, camera, playerX, beam);
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  const stretch = Math.min(1, Math.pow(4.4 / camera.height, 2));
   const items: Item[] = [];
 
   for (let slot = Math.ceil((camera.d + NEAR) / SCENERY_EVERY); slot * SCENERY_EVERY < camera.d + FAR; slot++) {
@@ -352,31 +515,36 @@ export function drawFrame(view: View, run: Run, clock: number, shake: number): v
       z,
       draw: () => {
         const p = project(camera, x, 0, z);
+        ctx.globalAlpha = fadeIn(z);
         place(ctx, sprite, p.x, p.y, p.scale);
-        if (scenery.kind === "dhaba") {
-          lamps.push(() => {
-            glow(ctx, p.x - p.scale * 1.2, p.y - p.scale * 1.7, p.scale * 6, "255 184 92", 0.75);
-            for (let i = 0; i < 6; i++) glow(ctx, p.x + (i - 2.5) * p.scale * 1.4, p.y - p.scale * 3.7, p.scale * 0.8, "255 236 170", 0.9);
-          });
-        }
-        if (scenery.kind === "milestone") lamps.push(() => glow(ctx, p.x, p.y - p.scale * 0.6, p.scale * 0.9, "255 236 200", Math.min(0.5, p.scale / 60)));
+        if (scenery.kind !== "dhaba") return;
+        shine(() => {
+          glow(ctx, p.x - p.scale * 1.2, p.y - p.scale * 1.7, p.scale * 6, "255 184 92", 0.75);
+          for (let i = 0; i < 6; i++) glow(ctx, p.x + (i - 2.5) * p.scale * 1.4, p.y - p.scale * 3.7, p.scale * 0.8, "255 236 170", 0.9);
+        });
       },
     });
   }
 
   for (const vehicle of run.vehicles) {
     const z = vehicle.z + PLAYER_Z;
-    if (z < NEAR || z > FAR) continue;
+    if (z + VEHICLE_LENGTH[vehicle.kind] < BODY_NEAR || z > FAR) continue;
     const sprite = shade(sprites.vehicles[vehicle.kind][vehicle.paint], light.night);
+    const x = laneToMetres(vehicle.x);
     items.push({
       z,
       draw: () => {
-        const p = project(camera, laneToMetres(vehicle.x), 0, z);
+        // Once its rear has gone by, the body turns see-through so it doesn't hide the road.
+        ctx.globalAlpha = fadeIn(z) * Math.min(1, 0.4 + Math.max(0, z - 2) * 0.15);
+        if (z < 110 && sprite.solids) drawSolids(ctx, camera, sprite.solids, x, z, light.night, vehicle.kind === "car" || vehicle.kind === "rickshaw" ? stretch : 1);
+        if (z < 2.5) return;
+        ctx.globalAlpha *= Math.min(1, (z - 2.5) / 2.5);
+        const p = project(camera, x, 0, z);
         shadow(ctx, p.x, p.y, sprite.width * p.scale);
         place(ctx, sprite, p.x, p.y, p.scale, (vehicle.lane - vehicle.x) * 0.05);
         const lampY = p.y - sprite.height * p.scale * (vehicle.kind === "bus" ? 0.24 : vehicle.kind === "truck" ? 0.13 : 0.3);
         const reach = sprite.width * p.scale * 0.42;
-        lamps.push(() => {
+        shine(() => {
           glow(ctx, p.x - reach, lampY, p.scale * 0.75, "255 60 40", 0.85);
           glow(ctx, p.x + reach, lampY, p.scale * 0.75, "255 60 40", 0.85);
         });
@@ -390,7 +558,7 @@ export function drawFrame(view: View, run: Run, clock: number, shake: number): v
           ctx.beginPath();
           ctx.arc(blinkX, blinkY, Math.max(2, p.scale * 0.2), 0, Math.PI * 2);
           ctx.fill();
-          lamps.push(() => glow(ctx, blinkX, blinkY, Math.max(8, p.scale * 1.6), "255 176 31", 1));
+          shine(() => glow(ctx, blinkX, blinkY, Math.max(8, p.scale * 1.6), "255 176 31", 1));
         }
       },
     });
@@ -403,90 +571,60 @@ export function drawFrame(view: View, run: Run, clock: number, shake: number): v
       z,
       draw: () => {
         const p = project(camera, laneToMetres(chai.lane), 0, z);
+        ctx.globalAlpha = fadeIn(z);
         shadow(ctx, p.x, p.y, p.scale * 0.8);
         const bob = calm ? 0.35 : 0.35 + Math.sin(clock * 5 + chai.id) * 0.12;
-        lamps.push(() => {
-          glow(ctx, p.x, p.y - p.scale * (bob + 0.6), p.scale * 1.9, "255 190 100", 0.8);
-          place(ctx, sprites.chai, p.x, p.y - p.scale * bob, p.scale);
-        });
+        shine(() => glow(ctx, p.x, p.y - p.scale * (bob + 0.6), p.scale * 1.9, "255 190 100", 0.8));
+        // Never darkened, so cups stay readable in every light.
+        place(ctx, sprites.chai, p.x, p.y - p.scale * bob, p.scale);
       },
     });
   }
 
   const player = project(camera, playerX, 0, CAR_Z);
-  const steering = run.lane - run.x;
+  // A car leans away from the turn, in step with how fast it moves sideways.
+  const lean = Math.max(-1, Math.min(1, run.vx / 8)) * 0.075;
   items.push({
     z: CAR_Z,
     draw: () => {
-      shadow(ctx, player.x, player.y, sprites.player.width * player.scale);
-      place(ctx, shade(sprites.player, light.night), player.x, player.y, player.scale, Math.max(-1, Math.min(1, steering)) * 0.09 + (run.crashed ? 0.16 : 0));
+      const sprite = shade(sprites.player, light.night);
+      shadow(ctx, player.x, player.y, sprite.width * player.scale);
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(lean + (run.crashed ? 0.14 : 0));
+      ctx.translate(-player.x, -player.y);
+      if (sprite.solids) drawSolids(ctx, camera, sprite.solids, playerX, CAR_Z, light.night, stretch);
+      place(ctx, sprite, player.x, player.y, player.scale);
+      const reach = sprite.width * player.scale * 0.35;
+      shine(() => {
+        for (const side of [-1, 1]) glow(ctx, player.x + side * reach, player.y - player.scale * 0.82, player.scale * 0.7, "255 70 50", 0.6);
+      });
+      ctx.restore();
     },
   });
 
-  items.sort((a, b) => b.z - a.z).forEach((item) => item.draw());
+  for (const item of items.sort((a, b) => b.z - a.z)) {
+    item.draw();
+    ctx.globalAlpha = 1;
+  }
 
-  const beam = Math.max(0, light.night - 0.1);
-  ctx.globalCompositeOperation = "lighter";
-  if (beam > 0) {
-    const near = project(camera, playerX, 0, PLAYER_Z + 1.5);
-    const tip = project(camera, playerX, 0, 75);
-    const spread = LANE_WIDTH * 0.42;
-    const gradient = ctx.createLinearGradient(0, near.y, 0, tip.y);
-    gradient.addColorStop(0, `rgb(255 232 176 / ${beam * 0.13})`);
-    gradient.addColorStop(1, "rgb(255 232 176 / 0)");
-    ctx.fillStyle = gradient;
-    // Nested cones, so the edge of the light fades instead of ending in a line.
-    for (const size of [0.4, 0.6, 0.8, 1]) {
-      const wide = LANE_WIDTH * 1.7 * tip.scale * size;
-      const narrow = spread * near.scale * size;
-      ctx.beginPath();
-      ctx.moveTo(near.x - narrow, near.y);
-      ctx.lineTo(tip.x - wide, tip.y);
-      ctx.lineTo(tip.x + wide, tip.y);
-      ctx.lineTo(near.x + narrow, near.y);
-      ctx.fill();
-    }
-    const reach = sprites.player.width * player.scale * 0.35;
-    for (const side of [-1, 1]) glow(ctx, player.x + side * reach, player.y - player.scale * 0.82, player.scale * 0.7, "255 70 50", beam);
-  }
-  ctx.globalCompositeOperation = "source-over";
-  ctx.globalAlpha = 1;
-  const lampStrength = Math.min(1, light.night * 1.7);
-  if (lampStrength > 0.05) {
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = lampStrength;
-  }
-  // Farthest lamps were queued first, so nearer cups and lights end up on top.
-  lamps.forEach((lamp) => lamp());
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = "source-over";
-
-  // Cups stay readable in every light.
-  for (const chai of [...run.chais].sort((a, b) => b.z - a.z)) {
-    const z = chai.z + PLAYER_Z;
-    if (z < PLAYER_Z - 1 || z > FAR) continue;
-    const blocked = run.vehicles.some((v) => v.z + VEHICLE_LENGTH[v.kind] < chai.z && v.z > 0 && Math.abs(v.x - chai.lane) < 0.5);
-    if (blocked) continue;
-    const p = project(camera, laneToMetres(chai.lane), 0, z);
-    const bob = calm ? 0.35 : 0.35 + Math.sin(clock * 5 + chai.id) * 0.12;
-    place(ctx, sprites.chai, p.x, p.y - p.scale * bob, p.scale);
-  }
+  if (shake > 0 && !calm) drawSparks(ctx, player.x, player.y - player.scale * 0.9, player.scale, 1 - shake);
 
   if (!calm && !run.crashed) {
     const rush = Math.max(0, (run.speed - 36) / 24);
     if (rush > 0) {
-      ctx.strokeStyle = `rgb(255 255 255 / ${0.16 * rush})`;
       ctx.lineWidth = 1.5;
-      ctx.beginPath();
       for (let i = 0; i < 14; i++) {
         const angle = hash(i + 50) * Math.PI * 2;
         const phase = (clock * 1.9 + hash(i + 90)) % 1;
         const r1 = Math.max(width, height) * (0.34 + phase * 0.4);
         const r2 = r1 + 30 + 50 * rush;
+        ctx.strokeStyle = `rgb(255 255 255 / ${0.2 * rush * Math.sin(phase * Math.PI)})`;
+        ctx.beginPath();
         ctx.moveTo(width / 2 + Math.cos(angle) * r1, far.y + Math.sin(angle) * r1);
         ctx.lineTo(width / 2 + Math.cos(angle) * r2, far.y + Math.sin(angle) * r2);
+        ctx.stroke();
       }
-      ctx.stroke();
     }
   }
   ctx.restore();

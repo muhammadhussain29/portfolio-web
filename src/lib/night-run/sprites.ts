@@ -11,6 +11,19 @@ export interface Sprite {
   /** Real-world size in metres. */
   width: number;
   height: number;
+  /** The body behind the painted face, so vehicles have length. */
+  solids?: Solid[];
+}
+
+/** A box in metres: `from` and `to` run forward from the rear, `half` is half its width. */
+export interface Solid {
+  half: number;
+  bottom: number;
+  top: number;
+  from: number;
+  to: number;
+  side: string;
+  roof?: string;
 }
 
 const PX_PER_METRE = 90;
@@ -43,6 +56,9 @@ function wheels(ctx: CanvasRenderingContext2D, w: number, h: number, size: numbe
   box(ctx, w * 0.75, h - size, w * 0.17, size, size * 0.2, "#15131a");
 }
 
+const wheelSolids = (half: number, size: number, ...at: number[]): Solid[] =>
+  at.map((from) => ({ half, bottom: 0, top: size, from, to: from + size * 1.5, side: "#15131a" }));
+
 /** A row of half-circles, the most recognisable edge in truck art. */
 function scallops(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, count: number, colors: string[]) {
   const r = w / count / 2;
@@ -65,7 +81,16 @@ const TRUCK_PAINT = [
 
 function truck(variant: number): Sprite {
   const c = TRUCK_PAINT[variant % TRUCK_PAINT.length];
-  return draw(2.6, 3.7, (ctx, w, h) => {
+  const solids: Solid[] = [
+    { half: 1.12, bottom: 0.45, top: 2.9, from: 6.6, to: 9, side: c.panel, roof: c.trim },
+    { half: 1.13, bottom: 1.8, top: 2.5, from: 7.2, to: 8.6, side: "#26303f" },
+    ...wheelSolids(1.2, 0.55, 0.9, 2.1, 7.2),
+    { half: 1.25, bottom: 0.5, top: 3, from: 0, to: 6.4, side: c.body, roof: "#6d5a45" },
+    { half: 1.26, bottom: 2.72, top: 3, from: 0, to: 6.4, side: c.trim },
+    { half: 1.26, bottom: 1.45, top: 1.75, from: 0.2, to: 6.2, side: c.panel },
+    { half: 1.26, bottom: 0.5, top: 0.72, from: 0, to: 6.4, side: c.trim },
+  ];
+  const sprite = draw(2.6, 3.7, (ctx, w, h) => {
     wheels(ctx, w, h, h * 0.13);
     // Crown over the cab
     ctx.fillStyle = c.trim;
@@ -118,6 +143,7 @@ function truck(variant: number): Sprite {
     dot(ctx, w * 0.09, h * 0.867, w * 0.035, "#ff4a36");
     dot(ctx, w * 0.91, h * 0.867, w * 0.035, "#ff4a36");
   });
+  return { ...sprite, solids };
 }
 
 function bus(variant: number): Sprite {
@@ -126,7 +152,14 @@ function bus(variant: number): Sprite {
     ["#f0d9a0", "#0c7a75"],
     ["#d9e6ea", "#1f3f98"],
   ][variant % 3];
-  return draw(2.6, 3.3, (ctx, w, h) => {
+  const solids: Solid[] = [
+    ...wheelSolids(1.2, 0.55, 1.6, 7.6),
+    { half: 1.25, bottom: 0.4, top: 3.08, from: 0, to: 10, side: body, roof: "#cfc8b8" },
+    { half: 1.26, bottom: 1.95, top: 2.75, from: 0.5, to: 9.7, side: "#26303f" },
+    { half: 1.26, bottom: 1.42, top: 1.68, from: 0, to: 10, side: stripe },
+    { half: 0.95, bottom: 3.08, top: 3.3, from: 0.3, to: 5, side: "#574736", roof: "#6d5a45" },
+  ];
+  const sprite = draw(2.6, 3.3, (ctx, w, h) => {
     wheels(ctx, w, h, h * 0.13);
     box(ctx, w * 0.12, 0, w * 0.76, h * 0.1, w * 0.03, "#6d5a45"); // luggage on the roof
     box(ctx, w * 0.02, h * 0.06, w * 0.96, h * 0.84, w * 0.07, body);
@@ -142,11 +175,17 @@ function bus(variant: number): Sprite {
     box(ctx, w * 0.82, h * 0.72, w * 0.12, h * 0.09, w * 0.02, "#ff4a36");
     box(ctx, 0, h * 0.86, w, h * 0.05, w * 0.02, "#2a2430");
   });
+  return { ...sprite, solids };
 }
 
 function rickshaw(variant: number): Sprite {
   const body = ["#157a4a", "#1f5fa8", "#b9302a"][variant % 3];
-  return draw(1.55, 1.95, (ctx, w, h) => {
+  const solids: Solid[] = [
+    ...wheelSolids(0.7, 0.35, 0.3, 2.3),
+    { half: 0.72, bottom: 0.24, top: 0.97, from: 0, to: 2.9, side: body, roof: body },
+    { half: 0.6, bottom: 0.97, top: 1.82, from: 0, to: 2.1, side: "#d9a91f", roof: "#f2c230" },
+  ];
+  const sprite = draw(1.55, 1.95, (ctx, w, h) => {
     wheels(ctx, w, h, h * 0.18);
     ctx.fillStyle = "#f2c230"; // canvas hood
     ctx.beginPath();
@@ -162,10 +201,16 @@ function rickshaw(variant: number): Sprite {
     dot(ctx, w * 0.14, h * 0.74, w * 0.065, "#ff4a36");
     dot(ctx, w * 0.86, h * 0.74, w * 0.065, "#ff4a36");
   });
+  return { ...sprite, solids };
 }
 
-function car(body: string, shade: string, lamp: string): Sprite {
-  return draw(1.8, 1.5, (ctx, w, h) => {
+function car(body: string, shade: string, lamp: string, length = 4): Sprite {
+  const solids: Solid[] = [
+    ...wheelSolids(0.82, 0.34, length * 0.12, length * 0.72),
+    { half: 0.84, bottom: 0.21, top: 0.9, from: 0, to: length, side: shade, roof: body },
+    { half: 0.56, bottom: 0.9, top: 1.36, from: 0, to: length * 0.62, side: "#1d2433", roof: shade },
+  ];
+  const sprite = draw(1.8, 1.5, (ctx, w, h) => {
     wheels(ctx, w, h, h * 0.24);
     ctx.fillStyle = shade;
     ctx.beginPath();
@@ -189,6 +234,7 @@ function car(body: string, shade: string, lamp: string): Sprite {
     box(ctx, w * 0.06, h * 0.5, w * 0.17, h * 0.12, w * 0.03, lamp);
     box(ctx, w * 0.77, h * 0.5, w * 0.17, h * 0.12, w * 0.03, lamp);
   });
+  return { ...sprite, solids };
 }
 
 function chaiCup(): Sprite {
@@ -354,7 +400,7 @@ export function createSprites(): SpriteSet {
       rickshaw: [0, 1, 2].map(rickshaw),
       car: [car("#b9bcc4", "#8e929c", "#ff4a36"), car("#7d2433", "#5a1824", "#ff5a46"), car("#3f5a4a", "#2c4034", "#ff4a36")],
     },
-    player: car("#6d73ff", "#4a45d6", "#ff6a5a"),
+    player: car("#6d73ff", "#4a45d6", "#ff6a5a", 1.6),
     chai: chaiCup(),
     scenery: { keekar: keekar(), palm: palm(), pylon: pylon(), milestone: milestone(), dhaba: dhaba() },
   };
