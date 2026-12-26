@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, Building2, MapPin } from "lucide-react";
 import { EXPERIENCE } from "@/data/experience";
 import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import type { Experience as ExperienceItem, Role } from "@/types";
 import { cn } from "@/utils/cn";
 
@@ -12,13 +13,19 @@ export function Experience() {
     <section
       id="experience"
       aria-labelledby="experience-title"
-      className="relative border-y border-border bg-surface-muted/40 py-20 sm:py-28"
+      className="relative border-y border-border bg-surface-muted/40 py-24 sm:py-32"
     >
+      <div aria-hidden className="bg-dots pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,transparent,#000_20%,#000_80%,transparent)]" />
       <Container className="relative">
         <SectionHeading
           id="experience-title"
-          title="Experience"
-          description="Where I have worked and what I built there."
+          eyebrow="02 — Experience"
+          title={
+            <>
+              Shipping production software, <Accent>role by role.</Accent>
+            </>
+          }
+          description="From translating Figma designs at my first internship to building identity, access and permission systems for enterprise applications."
         />
 
         <ol className="relative mt-16 space-y-8 md:space-y-10" data-reveal-group>
@@ -27,7 +34,7 @@ export function Experience() {
           <span
             aria-hidden
             data-draw
-            className="absolute top-2 bottom-2 left-[0.6875rem] w-px origin-top bg-accent/60 md:left-[11.6875rem]"
+            className="absolute top-2 bottom-2 left-[0.6875rem] w-px origin-top bg-gradient-to-b from-accent via-accent-2 to-transparent md:left-[11.6875rem]"
           />
 
           {EXPERIENCE.map((item, index) => (
@@ -56,19 +63,23 @@ function ExperienceEntry({ item, isCurrent }: { item: ExperienceItem; isCurrent:
         )}
       >
         {isCurrent ? (
-          <span className="size-2 rounded-full bg-accent" />
+          <>
+            <span className="motion-pulse-ring absolute inset-0.5 rounded-full bg-accent/40" />
+            <span className="relative size-2 rounded-full bg-accent" />
+          </>
         ) : (
           <span className="size-1.5 rounded-full bg-muted" />
         )}
       </span>
 
-      <div className="rounded-2xl border border-border bg-surface p-5 card-shadow sm:p-8">
+      <SpotlightCard className="ring-gradient rounded-3xl border border-border bg-surface p-5 card-shadow transition-[transform,border-color] duration-500 hover:-translate-y-1 sm:p-8">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="mb-1.5 font-mono text-xs uppercase tracking-[0.14em] text-muted md:hidden">
               {item.period}
             </p>
-            <h3 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            <h3 className="flex items-center gap-2.5 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+              <Building2 aria-hidden className="size-5 text-accent" />
               {item.company}
             </h3>
             <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted">
@@ -110,7 +121,7 @@ function ExperienceEntry({ item, isCurrent }: { item: ExperienceItem; isCurrent:
             </Link>
           ) : null}
         </footer>
-      </div>
+      </SpotlightCard>
     </li>
   );
 }

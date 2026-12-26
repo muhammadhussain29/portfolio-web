@@ -6,6 +6,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { ScrollAnimations } from "@/components/motion/ScrollAnimations";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Container } from "@/components/ui/Container";
+import { Accent } from "@/components/ui/SectionHeading";
 import { AvailabilityBadge } from "@/components/ui/AvailabilityBadge";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SocialIcon } from "@/components/ui/BrandIcons";
@@ -49,8 +50,12 @@ export default function ContactPage() {
             { name: "Contact", path: "/contact" },
           ]}
           kicker={<AvailabilityBadge />}
-          title="Contact"
-          description="Use the form for project enquiries, job openings or anything else. Email and LinkedIn work just as well."
+          title={
+            <>
+              Tell me what you&apos;re <Accent>building.</Accent>
+            </>
+          }
+          description="Hiring for a role, planning a product or looking for a collaborator? Send a message with the form, or reach me directly by email or LinkedIn."
           className="pb-10 sm:pb-12"
         />
 
@@ -58,7 +63,7 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)] lg:gap-8">
             {/* Direct channels */}
             <aside aria-label="Direct contact details" className="motion-rise flex flex-col gap-4 lg:order-1" style={delay(300)}>
-              <div className="rounded-2xl border border-border bg-surface p-6 card-shadow">
+              <div className="rounded-3xl border border-border bg-surface p-6 card-shadow">
                 <h2 className="text-sm font-semibold text-foreground">Email</h2>
                 <a
                   href={`mailto:${PROFILE.email}`}
@@ -85,7 +90,7 @@ export default function ContactPage() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-colors duration-300 hover:border-border-strong"
+                      className="group flex items-center gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-border-strong"
                     >
                       <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-foreground transition-colors duration-300 group-hover:bg-foreground group-hover:text-background">
                         <SocialIcon platform={link.platform} className="size-[1.1rem]" />
@@ -106,7 +111,7 @@ export default function ContactPage() {
                   <a
                     href={PROFILE.resumePath}
                     download={PROFILE.resumeFileName}
-                    className="group flex items-center gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-colors duration-300 hover:border-border-strong"
+                    className="group flex items-center gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-border-strong"
                   >
                     <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-foreground transition-colors duration-300 group-hover:bg-foreground group-hover:text-background">
                       <ArrowDownToLine aria-hidden className="size-[1.1rem]" />
@@ -119,7 +124,7 @@ export default function ContactPage() {
                 </li>
               </ul>
 
-              <dl className="grid gap-4 rounded-2xl border border-border bg-surface-muted/50 p-6 text-sm">
+              <dl className="grid gap-4 rounded-3xl border border-border bg-surface-muted/50 p-6 text-sm">
                 <div className="flex gap-3">
                   <dt className="sr-only">Current role</dt>
                   <Briefcase aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
@@ -145,7 +150,7 @@ export default function ContactPage() {
             {/* Form */}
             <section
               aria-labelledby="contact-form-title"
-              className="motion-rise rounded-2xl border border-border bg-surface p-6 card-shadow sm:p-8 lg:order-2 lg:p-10"
+              className="motion-rise rounded-3xl border border-border bg-surface p-6 card-shadow sm:p-8 lg:order-2 lg:p-10"
               style={delay(220)}
             >
               <h2 id="contact-form-title" className="text-2xl font-semibold tracking-tight text-foreground">
@@ -180,7 +185,7 @@ export default function ContactPage() {
               </div>
               <ol className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 {NEXT_STEPS.map((step, index) => (
-                  <li key={step.title} className="rounded-2xl border border-border bg-surface p-6">
+                  <li key={step.title} className="rounded-3xl border border-border bg-surface p-6">
                     <span className="font-mono text-sm text-accent">{index + 1}</span>
                     <h3 className="mt-3 font-semibold tracking-tight text-foreground">{step.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-muted">{step.description}</p>

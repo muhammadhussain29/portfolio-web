@@ -332,6 +332,7 @@ export function BlogCover({ post, size = "card", priority = false, className }: 
       )}
     >
       <div className="bg-grid absolute inset-0 -z-10 opacity-70" />
+      <div className="glow absolute -top-1/2 -right-1/4 -z-10 h-full w-3/4 opacity-60" />
       <svg
         viewBox="0 0 240 160"
         className={cn(

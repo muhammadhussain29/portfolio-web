@@ -150,6 +150,7 @@ export function AccessMatrix({ className }: { className?: string }) {
       <div className="mb-3 flex items-center justify-between">
         <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted">Access matrix</span>
         <span className="relative flex size-2">
+          <span className="motion-pulse-ring absolute inset-0 rounded-full bg-accent-2" />
           <span className="relative size-2 rounded-full bg-accent-2" />
         </span>
       </div>

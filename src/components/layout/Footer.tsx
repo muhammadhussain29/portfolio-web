@@ -20,7 +20,8 @@ export function Footer() {
               <span className="font-semibold tracking-tight text-foreground">{PROFILE.name}</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-              Software developer in Hyderabad, Pakistan. I work with Next.js, React and TypeScript.
+              Software developer building secure, scalable and accessible web applications with
+              Next.js, React and TypeScript.
             </p>
             <AvailabilityBadge className="mt-5" />
             <ul className="mt-6 flex items-center gap-2" aria-label="Social profiles">
@@ -61,9 +62,15 @@ export function Footer() {
             <ul className="mt-4 grid gap-2.5">
               {FOOTER_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className={linkClass}>
-                    {link.label}
-                  </Link>
+                  {link.href.endsWith(".xml") ? (
+                    <a href={link.href} className={linkClass}>
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link href={link.href} className={linkClass}>
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
               <li>

@@ -2,17 +2,17 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/utils/cn";
 
-type Variant = "primary" | "secondary" | "panel" | "panel-outline";
+type Variant = "primary" | "secondary" | "ghost" | "inverse";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-foreground text-background hover:bg-accent hover:text-accent-foreground",
+    "bg-foreground text-background hover:bg-accent hover:text-accent-foreground shadow-[0_8px_24px_-12px_rgb(var(--shadow-color)/0.5)]",
   secondary:
-    "border border-border-strong bg-surface text-foreground hover:border-foreground hover:bg-surface-muted",
-  /** On bg-panel surfaces, which are dark in both themes. */
-  panel: "bg-panel-foreground text-panel hover:bg-accent hover:text-accent-foreground",
-  "panel-outline": "border border-panel-foreground/35 text-panel-foreground hover:border-panel-foreground hover:bg-panel-foreground/10",
+    "border border-border-strong bg-surface/80 text-foreground backdrop-blur hover:border-border-strong hover:bg-surface-muted",
+  ghost: "text-muted-foreground hover:text-foreground hover:bg-surface-muted",
+  /** For use on bg-foreground surfaces. */
+  inverse: "bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
 };
 
 const SIZES: Record<Size, string> = {
@@ -23,7 +23,7 @@ const SIZES: Record<Size, string> = {
 
 export function buttonClasses(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "group/button inline-flex shrink-0 items-center justify-center rounded-full font-medium tracking-tight transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.97]",
+    "group/button inline-flex shrink-0 items-center justify-center rounded-full font-medium tracking-tight transition-[background-color,color,border-color,transform,box-shadow] duration-300 active:scale-[0.97]",
     VARIANTS[variant],
     SIZES[size],
     className,

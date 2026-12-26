@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { PageHero } from "@/components/layout/PageHero";
 import { ScrollAnimations } from "@/components/motion/ScrollAnimations";
 import { Container } from "@/components/ui/Container";
+import { Accent } from "@/components/ui/SectionHeading";
 import { BlogCover } from "@/components/blog/BlogCover";
 import { BlogExplorer } from "@/components/blog/BlogExplorer";
 import type { PostCardData } from "@/components/blog/PostCard";
@@ -46,7 +47,7 @@ export default async function BlogPage() {
       <h2 id="featured-title" className="sr-only">
         Featured article
       </h2>
-      <article className="group relative grid grid-cols-1 gap-2 overflow-hidden rounded-2xl border border-border bg-surface p-2 card-shadow transition-[border-color] duration-500 hover:border-border-strong lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <article className="group relative grid grid-cols-1 gap-2 overflow-hidden rounded-3xl border border-border bg-surface p-2 card-shadow transition-[border-color] duration-500 hover:border-border-strong lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <BlogCover post={featured} size="feature" priority className="h-60 sm:h-72 lg:h-full lg:min-h-[22rem]" />
         <div className="flex flex-col p-5 sm:p-8">
           <p className="text-sm text-muted">
@@ -59,7 +60,7 @@ export default async function BlogPage() {
           <h3 className="mt-3 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-3xl">
             <Link
               href={`/blog/${featured.slug}`}
-              className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none group-focus-within:underline group-focus-within:underline-offset-4"
+              className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none group-focus-within:underline group-focus-within:underline-offset-4"
             >
               {featured.title}
             </Link>
@@ -93,12 +94,17 @@ export default async function BlogPage() {
             { name: "Home", path: "/" },
             { name: "Blog", path: "/blog" },
           ]}
-          title="Notes on building web applications"
+          title={
+            <>
+              Notes on building <Accent>secure, scalable</Accent> web applications
+            </>
+          }
           description={BLOG_INTRO.description}
           className="pb-10 sm:pb-12"
         />
 
         <Container className="pb-20 sm:pb-28">
+
           {posts.length > 0 ? (
             <BlogExplorer
               posts={cards}
@@ -108,7 +114,7 @@ export default async function BlogPage() {
               {...(featured ? { featured: { slug: featured.slug, card: featuredCard } } : {})}
             />
           ) : (
-            <p className="rounded-2xl border border-dashed border-border-strong px-6 py-12 text-center text-muted">
+            <p className="rounded-3xl border border-dashed border-border-strong px-6 py-12 text-center text-muted">
               The first articles are on their way.
             </p>
           )}

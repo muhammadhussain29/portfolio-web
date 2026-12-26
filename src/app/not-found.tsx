@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/ui/Container";
 import { TOTAL_PROJECT_COUNT } from "@/data/projects";
+import { Accent } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const DESTINATIONS = [
-  { href: "/projects", title: "Projects", description: `${TOTAL_PROJECT_COUNT} projects, each with a case study.` },
+  { href: "/projects", title: "Projects", description: `${TOTAL_PROJECT_COUNT} case studies, from SaaS platforms to GSAP interfaces.` },
   { href: "/services", title: "Services", description: "What I build and how a project runs." },
   { href: "/blog", title: "Blog", description: "Articles on Next.js, identity and authentication." },
   { href: "/contact", title: "Contact", description: "Send a message or find my email." },
@@ -23,11 +24,15 @@ export default function NotFound() {
   return (
     <>
       <Navbar />
-      <main id="main" className="flex-1 pt-32 pb-24 sm:pt-44">
+      <main id="main" className="relative isolate flex-1 overflow-hidden pt-32 pb-24 sm:pt-44">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="bg-grid absolute inset-0" />
+          <div className="glow absolute -top-24 left-1/2 h-[30rem] w-[min(56rem,100%)] -translate-x-1/2 opacity-60" />
+        </div>
         <Container>
           <p className="motion-rise font-mono text-sm text-muted">404</p>
           <h1 className="motion-rise mt-4 max-w-3xl text-balance text-[2.6rem] leading-[1.05] font-semibold tracking-[-0.03em] text-foreground sm:text-6xl">
-            This page doesn&apos;t exist
+            This page <Accent>doesn&apos;t exist.</Accent>
           </h1>
           <p className="motion-rise mt-6 max-w-xl text-lg leading-relaxed text-muted">
             The link may be out of date, or the address may have a typo. These pages are a good place to continue.
@@ -42,7 +47,7 @@ export default function NotFound() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="group flex h-full flex-col rounded-2xl border border-border bg-surface p-6 transition-colors duration-300 hover:border-border-strong"
+                  className="group flex h-full flex-col rounded-3xl border border-border bg-surface p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-border-strong"
                 >
                   <span className="flex items-center justify-between font-semibold text-foreground">
                     {item.title}

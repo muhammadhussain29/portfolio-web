@@ -6,6 +6,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { ScrollAnimations } from "@/components/motion/ScrollAnimations";
 import { Container } from "@/components/ui/Container";
 import { FaqList } from "@/components/services/FaqList";
+import { Accent } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { AvailabilityBadge } from "@/components/ui/AvailabilityBadge";
@@ -31,7 +32,7 @@ export const metadata = pageMetadata({
 /** Evidence-backed reasons — each line maps to the CV, LinkedIn or the projects archive. */
 const REASONS = [
   {
-    title: "This is my day job",
+    title: "Enterprise work, every day",
     description:
       "In my current role I build user management, RBAC and permission modules and work on SSO, MFA and Keycloak authentication workflows.",
   },
@@ -41,13 +42,13 @@ const REASONS = [
       "At The Byte Pulse I built SaaS platforms, dashboards and REST APIs with Next.js, Node.js, Express and MongoDB, moving from intern to developer on performance.",
   },
   {
-    title: "I can work from Figma",
+    title: "Design-aware development",
     description:
       "I prototype flows in Figma and translate designs into responsive, accessible components, documented in Storybook where teams use it.",
   },
   {
-    title: "You can check my work",
-    description: `${TOTAL_PROJECT_COUNT} projects with written case studies that also say what isn't finished.`,
+    title: "Work you can inspect",
+    description: `${TOTAL_PROJECT_COUNT} documented projects with written case studies, including honest notes on what is and isn't finished.`,
   },
 ];
 
@@ -65,8 +66,12 @@ export default function ServicesPage() {
             { name: "Services", path: "/services" },
           ]}
           kicker={<AvailabilityBadge />}
-          title="What I can build for you"
-          description="Next.js and React applications for teams and founders: dashboards, SaaS products, sign-in and permissions, API integrations, and interfaces built from your designs."
+          title={
+            <>
+              Web applications people can <Accent>rely on.</Accent>
+            </>
+          }
+          description="I build Next.js and React applications for teams and founders: dashboards and SaaS products, authentication and access control, API integrations, and interfaces implemented faithfully from design."
         >
           <div className="flex flex-wrap items-center gap-3">
             <ButtonLink href="/contact" size="lg">
@@ -85,7 +90,7 @@ export default function ServicesPage() {
             <h2 id="overview-title" className="sr-only">
               Services overview
             </h2>
-            <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
               {SERVICES.map((service) => (
                 <li key={service.slug} className="bg-surface">
                   <a
@@ -104,9 +109,9 @@ export default function ServicesPage() {
                   </a>
                 </li>
               ))}
-              <li className="flex flex-col justify-between gap-4 bg-panel p-6 text-panel-foreground">
-                <p className="text-sm leading-relaxed text-panel-muted">
-                  Need something that isn&apos;t listed? Describe it and I&apos;ll tell you if I can do it.
+              <li className="flex flex-col justify-between gap-4 bg-foreground p-6 text-background">
+                <p className="text-sm leading-relaxed opacity-80">
+                  Something that doesn&apos;t fit a box? Describe it and I&apos;ll tell you honestly whether I&apos;m the right person.
                 </p>
                 <Link
                   href="/contact"
@@ -128,7 +133,7 @@ export default function ServicesPage() {
                 What each service includes
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-muted">
-                Each one links to a project or job where I have done that work.
+                Every service below is backed by work you can check: projects with case studies and roles on my CV.
               </p>
             </div>
 
@@ -229,8 +234,8 @@ export default function ServicesPage() {
           </Container>
         </section>
 
-        {/* Workflow. No overflow-hidden here: it would switch off the sticky column. */}
-        <section aria-labelledby="workflow-title" className="relative bg-surface-muted/40 py-20 sm:py-28">
+        {/* Workflow — the page's one bold element */}
+        <section aria-labelledby="workflow-title" className="relative overflow-clip bg-surface-muted/40 py-20 sm:py-28">
           <Container>
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)] lg:gap-20">
               <div className="lg:sticky lg:top-28 lg:self-start">
@@ -238,10 +243,11 @@ export default function ServicesPage() {
                   How a project runs
                 </h2>
                 <p className="mt-4 max-w-sm leading-relaxed text-muted">
-                  Six steps, in small pieces, so you see progress early and can still change your mind.
+                  Six steps, in order. Small, reviewable increments mean you see progress early and can change
+                  direction cheaply.
                 </p>
-                <div className="mt-8 rounded-2xl border border-border bg-surface p-6">
-                  <h3 className="text-sm font-semibold text-foreground">While we work</h3>
+                <div className="mt-8 rounded-3xl border border-border bg-surface p-6">
+                  <h3 className="text-sm font-semibold text-foreground">What you can expect throughout</h3>
                   <ul className="mt-4 space-y-3">
                     {EXPECTATIONS.map((item) => (
                       <li key={item.title} className="flex gap-2.5 text-sm leading-relaxed">
@@ -355,26 +361,29 @@ export default function ServicesPage() {
           <Container>
             <div
               data-reveal
-              className="relative overflow-hidden rounded-2xl border border-panel-border bg-panel px-6 py-12 text-panel-foreground sm:px-12 sm:py-14"
+              className="relative overflow-hidden rounded-3xl border border-border bg-foreground px-6 py-12 text-background sm:px-12 sm:py-14"
             >
+              <div aria-hidden className="glow absolute -right-20 -bottom-24 h-72 w-[30rem] opacity-70" />
               <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
                 <div className="max-w-xl">
                   <h2 id="services-cta-title" className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
                     Have a project in mind?
                   </h2>
-                  <p className="mt-3 leading-relaxed text-panel-muted">
-                    Tell me what you&apos;re building and when you need it.
+                  <p className="mt-3 leading-relaxed opacity-70">
+                    Share what you&apos;re building and your timeline. You&apos;ll get questions or a clear next step in
+                    reply.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <ButtonLink href="/contact" size="lg" variant="panel">
-                    Send a message
+                  <ButtonLink href="/contact" size="lg" variant="inverse">
+                    Start a conversation
                     <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover/button:translate-x-1" />
                   </ButtonLink>
                   <ButtonLink
                     href={`mailto:${PROFILE.email}`}
                     size="lg"
-                    variant="panel-outline"
+                    variant="ghost"
+                    className="text-background/80 hover:bg-background/10 hover:text-background"
                   >
                     Email me
                     <ArrowUpRight aria-hidden className="size-4" />

@@ -14,6 +14,9 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
 
   return (
     <main id="main" className="relative isolate flex flex-1 items-center overflow-hidden py-32">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="bg-grid absolute inset-0" />
+      </div>
       <Container>
         <p className="font-mono text-sm text-muted">Error</p>
         <h1 className="mt-4 max-w-2xl text-balance text-4xl leading-tight font-semibold tracking-tight text-foreground sm:text-5xl">

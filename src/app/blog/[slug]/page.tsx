@@ -68,6 +68,10 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <main id="main" className="flex-1">
         <article aria-labelledby="post-title">
           <header className="relative isolate overflow-hidden pt-32 pb-10 sm:pt-40 sm:pb-12">
+            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+              <div className="bg-grid absolute inset-0" />
+              <div className="glow absolute -top-24 left-1/2 h-[30rem] w-[min(56rem,100%)] -translate-x-1/2 opacity-60" />
+            </div>
             <Container>
               <Breadcrumbs
                 className="motion-rise"
@@ -174,7 +178,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
                     <p className="text-sm font-medium text-foreground">Share this article</p>
                     <ShareButtons title={post.title} path={path} />
                   </div>
-                  <div className="mt-10 rounded-2xl border border-border bg-surface p-6 sm:p-8">
+                  <div className="mt-10 rounded-3xl border border-border bg-surface p-6 sm:p-8">
                     <p className="text-sm text-muted">Written by</p>
                     <p className="mt-1 text-lg font-semibold tracking-tight text-foreground">{PROFILE.name}</p>
                     <p className="mt-2 leading-relaxed text-muted">

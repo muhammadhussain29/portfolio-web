@@ -184,8 +184,20 @@ export interface ProjectCaseStudy {
 
 export interface SkillCategory {
   title: string;
+  description: string;
+  icon: SkillIcon;
   skills: string[];
 }
+
+export type SkillIcon =
+  | "languages"
+  | "frontend"
+  | "backend"
+  | "libraries"
+  | "databases"
+  | "security"
+  | "tools"
+  | "design";
 
 export interface Education {
   institution: string;

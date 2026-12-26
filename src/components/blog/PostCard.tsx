@@ -37,7 +37,7 @@ export function PostCard({ post, headingLevel = "h3", className, terms = [], not
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface p-2 card-shadow transition-[transform,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:-translate-y-1 hover:-translate-y-1.5 hover:border-border-strong",
+        "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface p-2 card-shadow transition-[transform,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:-translate-y-1 hover:-translate-y-1.5 hover:border-border-strong",
         className,
       )}
     >
@@ -49,7 +49,7 @@ export function PostCard({ post, headingLevel = "h3", className, terms = [], not
         <Heading className="mt-2 text-lg leading-snug font-semibold tracking-tight text-balance text-foreground">
           <Link
             href={`/blog/${post.slug}`}
-            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none group-focus-within:underline group-focus-within:underline-offset-4"
+            className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none group-focus-within:underline group-focus-within:underline-offset-4"
           >
             <Highlighted text={post.title} terms={terms} />
           </Link>

@@ -102,7 +102,11 @@ export function AnalyticsGate({ titles }: DashboardProps) {
 
   return (
     <div className="relative isolate flex min-h-[calc(100dvh-4rem)] items-center justify-center overflow-hidden px-5 py-16">
-      <form onSubmit={onSubmit} className="motion-rise w-full max-w-sm rounded-2xl border border-border bg-surface p-7 card-shadow sm:p-8">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="bg-grid absolute inset-0" />
+        <div className="glow absolute -top-24 left-1/2 h-[30rem] w-[min(50rem,100%)] -translate-x-1/2 opacity-60" />
+      </div>
+      <form onSubmit={onSubmit} className="motion-rise w-full max-w-sm rounded-3xl border border-border bg-surface p-7 card-shadow sm:p-8">
         <span className="inline-flex size-11 items-center justify-center rounded-xl border border-border bg-surface-muted text-accent">
           <LockKeyhole aria-hidden className="size-5" />
         </span>

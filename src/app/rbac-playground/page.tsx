@@ -4,6 +4,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PageHero } from "@/components/layout/PageHero";
 import { Container } from "@/components/ui/Container";
+import { Badge } from "@/components/ui/Badge";
+import { Accent } from "@/components/ui/SectionHeading";
 import { RbacPlayground } from "@/components/rbac/RbacPlayground";
 import { RBAC_CONCEPTS } from "@/data/rbac";
 import { pageMetadata } from "@/lib/seo";
@@ -29,24 +31,29 @@ export default function RbacPlaygroundPage() {
             { name: "Home", path: "/" },
             { name: "RBAC Playground", path: "/rbac-playground" },
           ]}
-          title="RBAC Playground"
-          description="Pick a role, change what it can do, then use the console as that role. Turn off UI checks to see why the server has to check too."
-          className="pb-6 sm:pb-8"
+          kicker={<Badge tone="accent">Interactive demo</Badge>}
+          title={
+            <>
+              Access control you can <Accent>poke at.</Accent>
+            </>
+          }
+          description="Pick a role, change what it can do, and use the console as that role. Every menu item, button and table action follows the policy you just edited. Turn off UI checks to see why the server must always have the final say."
+          className="pb-10 sm:pb-12"
         />
 
         {/* Wider than the reading column: the editor and console sit side by side. */}
-        <div className="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-8 sm:pb-16">
+        <div className="mx-auto w-full max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20">
           <RbacPlayground />
           <p className="mt-4 text-xs text-muted">
             All people, companies and amounts are fictional. The demo runs entirely in your browser, sends nothing and starts fresh when you reload.
           </p>
         </div>
 
-        <section aria-labelledby="rbac-concepts-title" className="border-t border-border bg-surface-muted/40 py-12 sm:py-16">
+        <section aria-labelledby="rbac-concepts-title" className="border-t border-border bg-surface-muted/40 py-16 sm:py-20">
           <Container>
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-16">
               <div>
-                <h2 id="rbac-concepts-title" className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                <h2 id="rbac-concepts-title" className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
                   What the demo shows
                 </h2>
                 <p className="mt-4 max-w-sm leading-relaxed text-muted">
@@ -77,11 +84,11 @@ export default function RbacPlaygroundPage() {
                   </Link>
                 </div>
               </div>
-              <ul className="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {RBAC_CONCEPTS.map((concept) => (
-                  <li key={concept.title} className="border-t border-border pt-4">
+                  <li key={concept.title} className="rounded-2xl border border-border bg-surface p-5">
                     <h3 className="font-semibold text-foreground">{concept.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted">{concept.body}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{concept.body}</p>
                   </li>
                 ))}
               </ul>

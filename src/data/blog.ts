@@ -42,7 +42,7 @@ export const BLOG_COVERS = [
 export const BLOG_PAGE_SIZE = 9;
 
 export const BLOG_INTRO = {
-  title: "Notes on building web applications",
+  title: "Notes on building secure, scalable web applications",
   description:
-    "Articles on Next.js and React, identity and access management, APIs and containers, applied machine learning and accessible, multilingual interfaces.",
+    "Practical articles on Next.js and React, identity and access management, APIs and containers, applied machine learning and accessible, multilingual interfaces.",
 } as const;

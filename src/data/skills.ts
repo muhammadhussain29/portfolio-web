@@ -4,10 +4,14 @@ import type { SkillCategory } from "@/types";
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
     title: "Programming Languages",
+    description: "Typed, modern JavaScript first — plus the languages behind my academic and backend work.",
+    icon: "languages",
     skills: ["TypeScript", "JavaScript (ES6+)", "Python", "SQL", "PHP", "HTML5", "CSS3"],
   },
   {
     title: "Frontend Development",
+    description: "Responsive, accessible interfaces built from reusable component systems.",
+    icon: "frontend",
     skills: [
       "Next.js",
       "React.js",
@@ -21,6 +25,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     title: "Backend Development",
+    description: "APIs, background jobs and integrations that power full-stack products.",
+    icon: "backend",
     skills: [
       "Node.js",
       "Express.js",
@@ -36,6 +42,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     title: "Frameworks & Libraries",
+    description: "State, data and form tooling for complex, data-heavy applications.",
+    icon: "libraries",
     skills: [
       "Redux Toolkit",
       "Context API",
@@ -49,10 +57,14 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     title: "Databases",
+    description: "Relational and document data modelling, from schema to queries.",
+    icon: "databases",
     skills: ["PostgreSQL", "Prisma ORM", "MongoDB", "Mongoose", "MySQL", "Redis"],
   },
   {
     title: "Authentication & Security",
+    description: "Identity and access flows for enterprise and SaaS applications.",
+    icon: "security",
     skills: [
       "RBAC",
       "SSO",
@@ -66,6 +78,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     title: "Tools & DevOps",
+    description: "Containers, delivery pipelines, version control, testing and documentation.",
+    icon: "tools",
     skills: [
       "Docker",
       "Docker Compose",
@@ -85,6 +99,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     title: "UI/UX & Animation",
+    description: "Designing in Figma and bringing interfaces to life with purposeful motion.",
+    icon: "design",
     skills: [
       "Figma",
       "Wireframing",
