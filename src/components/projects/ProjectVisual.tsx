@@ -45,6 +45,7 @@ export function ProjectVisual({ kind, className }: { kind: ProjectVisualKind; cl
       {kind === "scroll-pin" && <ScrollPinVisual />}
       {kind === "notes" && <NotesVisual />}
       {kind === "weather" && <WeatherVisual />}
+      {kind === "community" && <CommunityVisual />}
       {kind === "storefront" && <StorefrontVisual />}
       {kind === "morph" && <MorphVisual />}
       {kind === "portal" && <PortalVisual />}
@@ -217,6 +218,52 @@ function WeatherVisual() {
             style={{ height: `${height}%`, ...delay(i * 60) }}
           />
         ))}
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------- TechSociety */
+
+const COUNTDOWN = [
+  { value: "13", label: "Days" },
+  { value: "23", label: "Hours" },
+  { value: "59", label: "Min" },
+];
+
+function CommunityVisual() {
+  return (
+    <div className="relative flex h-full items-center justify-center p-6">
+      <div className="w-full max-w-xs rounded-xl border border-border bg-surface p-4 card-shadow">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
+            <CalendarCheck className="size-4" />
+          </span>
+          <div className="flex-1 space-y-1.5">
+            <div className="h-2 w-2/3 rounded-full bg-foreground/70" />
+            <div className="h-1.5 w-1/3 rounded-full bg-foreground/20" />
+          </div>
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {COUNTDOWN.map((unit, i) => (
+            <span
+              key={unit.label}
+              className="motion-rise flex flex-col items-center rounded-lg bg-gradient-to-br from-[#231f7e] to-[#12104a] py-2.5 text-white"
+              style={delay(i * 90)}
+            >
+              <span className="text-lg leading-none font-semibold tabular-nums">{unit.value}</span>
+              <span className="mt-1 text-[0.6rem] text-white/75">{unit.label}</span>
+            </span>
+          ))}
+        </div>
+        <div className="mt-4 flex items-center justify-between">
+          <div className="flex -space-x-2">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="size-6 rounded-full border-2 border-surface bg-foreground/20" />
+            ))}
+          </div>
+          <span className="h-5 w-16 rounded-full bg-[#2dd4cf]/70" />
+        </div>
       </div>
     </div>
   );

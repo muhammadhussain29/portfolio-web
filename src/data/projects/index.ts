@@ -8,6 +8,7 @@ import { nexusLoadBalancer } from "./nexus-load-balancer";
 import { notesApp } from "./notes-app";
 import { solanaLanding } from "./solana-landing";
 import { studentManagementSystem } from "./student-management-system";
+import { techSociety } from "./tech-society";
 import { weatherwise } from "./weatherwise";
 import { weThinkElastic } from "./we-think-elastic";
 
@@ -23,6 +24,7 @@ export const PROJECTS: Project[] = [
   solanaLanding,
   weThinkElastic,
   weatherwise,
+  techSociety,
   fitsync,
   fashionvista,
   notesApp,

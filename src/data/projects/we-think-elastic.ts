@@ -58,7 +58,7 @@ export const weThinkElastic: Project = {
       { label: "Tooling", items: ["PostCSS", "Autoprefixer"] },
     ],
     architecture: [
-      "A single client component wrapped by the Next.js App Router page and layout.",
+      "One component per page section, with all animations in a single useSiteAnimations hook.",
       "All animation scoped with gsap.context() to a container ref, with ctx.revert() on unmount.",
       "Media assets centralised in the public folder, with modular CSS utilities in globals.css.",
     ],

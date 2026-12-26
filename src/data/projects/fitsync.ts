@@ -8,7 +8,7 @@ export const fitsync: Project = {
   category: "Fitness Brand · Store UI",
   group: "E-Commerce UI",
   status: "Frontend Prototype",
-  statusNote: "Cart and forms are UI-only",
+  statusNote: "No checkout or backend",
   tagline:
     "Five-page React and Tailwind CSS v4 fitness platform with a product catalogue, aspect-ratio-aware gallery, membership tiers and a slide-over cart drawer.",
   description:
@@ -52,7 +52,7 @@ export const fitsync: Project = {
       "A product catalogue filtering 24 products into featured, supplements and accessory sections via React Context.",
       "A dynamic gallery that computes each image's natural aspect ratio to assign wide or tall grid spans, with “View More” pagination up to 28 images.",
       "Interactive FAQ accordion, review slider, trainer showcase and three-tier membership pricing.",
-      "Slide-over cart drawer with backdrop and floating scroll-to-top and cart buttons.",
+      "Slide-over cart with quantities and a subtotal, plus floating scroll-to-top and cart buttons.",
     ],
     techGroups: [
       { label: "Frontend", items: ["React 18", "React Router v7", "Tailwind CSS v4", "JavaScript (JSX)"] },
@@ -86,11 +86,11 @@ export const fitsync: Project = {
       implemented: [
         "Multi-page routing, scroll-aware navbar and smooth-scroll links.",
         "Product category filtering, gallery pagination, FAQ accordions and review sliders.",
-        "Cart drawer open/close state.",
+        "Cart with add, remove, quantity controls, a badge count and a subtotal.",
       ],
       notImplemented: [
-        "Cart items and badge count are static; add, remove and quantity controls are not wired up.",
-        "Buy Now, Proceed to Checkout, Join Now and Read More buttons have no active handlers.",
+        "The cart lasts until the page is reloaded.",
+        "Proceed to Checkout, Join Now and Read More buttons have no active handlers.",
         "Newsletter and footer forms do not submit, and footer blog and legal sub-routes are not defined.",
       ],
     },

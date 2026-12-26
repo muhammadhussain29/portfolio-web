@@ -77,6 +77,7 @@ export type ProjectVisualKind =
   | "scroll-pin"
   | "notes"
   | "weather"
+  | "community"
   | "storefront"
   | "morph"
   | "portal"

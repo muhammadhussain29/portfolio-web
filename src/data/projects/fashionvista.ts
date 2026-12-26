@@ -8,7 +8,7 @@ export const fashionvista: Project = {
   category: "E-Commerce · Motion",
   group: "E-Commerce UI",
   status: "Frontend Prototype",
-  statusNote: "Cart and links are UI-only",
+  statusNote: "No checkout or backend",
   tagline:
     "Single-page React and GSAP e-commerce landing prototype with a morphing hero carousel, hover-reveal product cards and a slide-over cart drawer.",
   description:
@@ -52,7 +52,7 @@ export const fashionvista: Project = {
       "Four-slide hero carousel with GSAP slide-out/slide-in transitions and border-radius shape morphing.",
       "Eight-product grid with CSS hover-reveal card overlays.",
       "Why Us, stats and blog sections, a four-slide testimonial carousel and a seven-item FAQ accordion.",
-      "Slide-over cart drawer toggled from the navbar.",
+      "Slide-over cart where you can add products, change quantities and see the subtotal.",
     ],
     techGroups: [
       { label: "Frontend", items: ["React 18", "Tailwind CSS", "JavaScript (JSX)"] },
@@ -83,12 +83,12 @@ export const fashionvista: Project = {
     scope: {
       implemented: [
         "GSAP navbar and hero carousel animations and the scroll-aware header.",
-        "Testimonial slider, FAQ accordion and cart drawer toggle.",
+        "Testimonial slider, FAQ accordion and a cart with quantities, removal and a subtotal.",
       ],
       notImplemented: [
         "Navbar links and the search icon have no routes or handlers.",
-        "Cart totals and items are placeholders rather than live cart state.",
-        "Buy Now, View Catalog and Read More buttons and the footer form are non-functional.",
+        "The cart lasts until the page is reloaded, and there is no checkout.",
+        "View Catalog and Read More buttons and the footer form are non-functional.",
       ],
     },
     gallery: [

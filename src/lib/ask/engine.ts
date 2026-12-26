@@ -183,6 +183,7 @@ const PROJECT_ALIASES: Record<string, string[]> = {
   "solana-landing": ["solana", "solana landing", "solana-inspired"],
   "we-think-elastic": ["we think elastic", "elastic", "wethinkelastic"],
   weatherwise: ["weatherwise", "weather wise"],
+  "tech-society": ["techsociety", "tech society", "tech-society"],
   fitsync: ["fitsync", "fit sync"],
   fashionvista: ["fashionvista", "fashion vista"],
   "notes-app": ["notes app", "notes", "docs app", "note taking", "note-taking"],
