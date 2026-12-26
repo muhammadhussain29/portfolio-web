@@ -67,7 +67,7 @@ export const fashionvista: Project = {
     implementation: [
       "useGSAP animates hero slide transitions and the morphing container geometry whenever the slide index changes.",
       "Previous, next and dot controls are synchronised with GSAP slide-out/slide-in timelines.",
-      "Reusable ProductCard, StatsCard, WhyUsCard, TestimonalCard, RecentBlogCard, CartItem and FAQ components.",
+      "Reusable ProductCard, StatsCard, WhyUsCard, TestimonialCard, RecentBlogCard, CartItem and FAQ components.",
     ],
     contributions: [
       "Built the landing page sections.",

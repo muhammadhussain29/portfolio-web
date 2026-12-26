@@ -38,7 +38,7 @@ export const weatherwise: Project = {
     overview:
       "A client-side React 18 weather dashboard. It finds the visitor's location or lets them search for a city, then shows current conditions, the next 24 hours and a 7-day forecast in a light or dark theme.",
     problem:
-      "People want the weather where they are without typing, and a quick way to check another city. The first version also called its weather services with API keys, which anyone can read in a browser app.",
+      "People want the weather where they are without typing, and a quick way to check another city. An app that runs only in the browser also has nowhere safe to keep an API key.",
     objectives: [
       "Show local weather on the first visit, and still work when location access is off.",
       "Make same-named cities easy to tell apart in the search.",
@@ -75,7 +75,7 @@ export const weatherwise: Project = {
     ],
     contributions: [
       "Designed and built the whole dashboard.",
-      "Moved it from services that need API keys to ones that don't.",
+      "Chose weather and location services that need no API key.",
       "Built the city search, the hourly chart, the themes and the error states.",
     ],
     challenges: [

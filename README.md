@@ -8,7 +8,7 @@ My personal portfolio: projects with full case studies, a technical blog, an int
 
 ## Features
 
-- **Projects.** 11 projects with filters and search. Each has a case study covering the problem, architecture, challenges and results, with screenshots and demo videos where they exist.
+- **Projects.** 12 projects with filters and search. Each has a case study covering the problem, architecture, challenges and results, with screenshots and demo videos where they exist.
 - **Blog.** 26 Markdown articles with full-text search, category and tag filters, numbered pages and shareable URLs. Includes a table of contents, highlighted code. Feed readers can find the RSS feed at `/rss.xml`.
 - **RBAC playground.** Edit roles in a permission matrix and see a mock admin console react.
 - **Games.** Ten browser games: Night Run (racing), Ludo, Snake, Minesweeper, 2048, Memory Match, Reaction Test, Tic Tac Toe, Brick Breaker and Lights Out.
