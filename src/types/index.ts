@@ -105,7 +105,7 @@ export interface TechGroup {
 }
 
 export interface ProjectImage {
-  /** Path under /public, e.g. /projects/<slug>/dashboard.png */
+  /** Path under /public, e.g. /projects/<slug>/dashboard.webp */
   src: string;
   alt: string;
   width: number;
@@ -183,20 +183,8 @@ export interface ProjectCaseStudy {
 
 export interface SkillCategory {
   title: string;
-  description: string;
-  icon: SkillIcon;
   skills: string[];
 }
-
-export type SkillIcon =
-  | "languages"
-  | "frontend"
-  | "backend"
-  | "libraries"
-  | "databases"
-  | "security"
-  | "tools"
-  | "design";
 
 export interface Education {
   institution: string;

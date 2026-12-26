@@ -285,7 +285,7 @@ function ExplorerView({ posts, categories, tags, pageSize, featured, search }: B
           ))}
         </ul>
       ) : (
-        <div className="mt-8 flex flex-col items-start gap-4 rounded-3xl border border-dashed border-border-strong px-6 py-12 sm:items-center sm:text-center">
+        <div className="mt-8 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border-strong px-6 py-12 sm:items-center sm:text-center">
           <p className="text-lg font-semibold tracking-tight text-foreground">
             {query ? <>Nothing found for “{query}”</> : "No articles match those filters"}
           </p>

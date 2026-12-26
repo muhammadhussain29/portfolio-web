@@ -34,6 +34,11 @@ const CONTENT_SECURITY_POLICY = [
 const nextConfig: NextConfig = {
   // The Docker image runs the standalone server. `pnpm build` and `pnpm start` stay as they are.
   output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
+  // Images are stored as sized WebP files and served as they are. Resizing them on
+  // request needs sharp, whose native code stops the whole server on processors
+  // older than x86-64-v2, so sharp isn't shipped with the server either.
+  images: { unoptimized: true },
+  outputFileTracingExcludes: { "**": ["./node_modules/**/@img/**", "./node_modules/**/sharp/**"] },
   // The README is the only document kept in this folder, so `next dev` shouldn't
   // recreate AGENTS.md.
   agentRules: false,

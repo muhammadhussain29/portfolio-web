@@ -4,13 +4,16 @@ import { ArrowRight, Flag, Zap } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { Board } from "@/components/game-2048/Board";
+import { Board } from "@/components/games/2048/Board";
 import { Container } from "@/components/ui/Container";
+import { ROW_COLOURS } from "@/components/games/brick-breaker/draw";
+import { Light } from "@/components/games/lights-out/Light";
 import { LudoBoard, TokenArt } from "@/components/games/ludo/art";
 import { CardArt } from "@/components/games/memory-match/CardArt";
 import { MarkArt } from "@/components/games/tic-tac-toe/MarkArt";
 import { GAMES, type GameSlug } from "@/data/games";
-import type { Tile } from "@/lib/game-2048/engine";
+import type { Tile } from "@/lib/games/2048/engine";
+import { press, type Lights } from "@/lib/games/lights-out";
 import { spotOf, type Colour } from "@/lib/games/ludo";
 import type { CardSymbol } from "@/lib/games/memory-match";
 import type { Cells } from "@/lib/games/tic-tac-toe";
@@ -19,9 +22,9 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Games",
-  description: "Eight small browser games for a short break: an arcade racer, Ludo, 2048, Snake, Minesweeper, a memory game, a reaction test and Tic Tac Toe. No sign-up, nothing to install.",
+  description: "Small browser games for a short break: a racer, Ludo, 2048, Snake, Minesweeper, Memory Match, Tic Tac Toe, Brick Breaker, Lights Out and a reaction test.",
   path: "/games",
-  keywords: ["browser games", "2048", "arcade racing game", "memory game", "reaction time test", "tic tac toe", "ludo", "snake", "minesweeper"],
+  keywords: ["browser games", "2048", "arcade racing game", "memory game", "reaction time test", "tic tac toe", "ludo", "snake", "minesweeper", "brick breaker", "lights out"],
 });
 
 const PREVIEW_ROWS = [
@@ -62,6 +65,10 @@ const PREVIEW_TOKENS: { colour: Colour; step: number; token: number }[] = [
 const PREVIEW_MINES = ["1F#1", "1221", "0011", "001#"];
 
 const PREVIEW_MARKS: Cells = ["X", "O", null, "O", "X", null, null, null, "X"];
+
+const PREVIEW_BRICKS = ["11111111", "11101111", "11001111", "10000110"];
+
+const PREVIEW_LIGHTS = [6, 13, 21].reduce<Lights>(press, Array.from({ length: 25 }, () => false));
 
 const zoom = "transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none";
 const stage = "flex size-full items-center justify-center bg-accent-soft";
@@ -160,6 +167,30 @@ function Preview({ slug }: { slug: GameSlug }) {
           </div>
         </div>
       );
+    case "brick-breaker":
+      return (
+        <div aria-hidden className="flex size-full items-center justify-center bg-[#1b1a33]">
+          <svg viewBox="0 0 120 90" className={cn("size-full", zoom)}>
+            {PREVIEW_BRICKS.flatMap((row, y) =>
+              [...row].map((brick, x) =>
+                brick === "1" ? <rect key={`${x}-${y}`} x={12.5 + x * 12} y={12 + y * 6.5} width="11" height="5.5" rx="1.2" fill={ROW_COLOURS[y]} /> : null,
+              ),
+            )}
+            <circle cx="70" cy="58" r="2.6" fill="#fff4d8" />
+            <rect x="46" y="78" width="26" height="3.4" rx="1.7" fill="#fff4d8" />
+          </svg>
+        </div>
+      );
+    case "lights-out":
+      return (
+        <div aria-hidden className="flex size-full items-center justify-center bg-[#1b1a33]">
+          <div className={cn("grid aspect-square h-[74%] grid-cols-5 grid-rows-5 gap-1.5", zoom)}>
+            {PREVIEW_LIGHTS.map((on, index) => (
+              <Light key={index} on={on} />
+            ))}
+          </div>
+        </div>
+      );
   }
 }
 
@@ -176,12 +207,12 @@ export default function GamesPage() {
             ]}
           />
           <h1 className="mt-6 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">Games</h1>
-          <p className="mt-3 max-w-xl leading-relaxed text-muted">Eight small games for a short break. Everything runs in your browser, and your scores stay there.</p>
+          <p className="mt-3 max-w-xl leading-relaxed text-muted">Small games for a short break. Everything runs in your browser, and your scores stay there.</p>
 
           <ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-6">
             {GAMES.map((game, index) => (
-              // Two wide cards, then rows of three.
-              <li key={game.slug} className={index < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
+              // Two wide cards, two rows of three, then two wide again.
+              <li key={game.slug} className={index < 2 || index >= GAMES.length - 2 ? "lg:col-span-3" : "lg:col-span-2"}>
                 <Link
                   href={game.href}
                   className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface transition-colors duration-200 hover:border-border-strong"

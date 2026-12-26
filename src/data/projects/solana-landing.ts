@@ -12,7 +12,7 @@ export const solanaLanding: Project = {
   tagline:
     "Responsive landing page inspired by Solana's ecosystem showcase, with GSAP marquees, interactive tabs and mega-dropdown navigation.",
   description:
-    "A responsive React 19 and Tailwind CSS v4 landing page inspired by Solana's ecosystem site — translating a dense, animation-heavy brand system into clean, reusable components.",
+    "A responsive React 19 and Tailwind CSS v4 landing page inspired by Solana's ecosystem site, rebuilt as reusable components.",
   role: "Built the complete frontend, typography setup, GSAP carousel and marquee systems.",
   highlights: [
     "Seamless GSAP infinite marquee with mixed single and stacked card columns",
@@ -98,39 +98,39 @@ export const solanaLanding: Project = {
     },
     gallery: [
       {
-        src: "/projects/solana-landing/screenshots/overview.png",
+        src: "/projects/solana-landing/screenshots/overview.webp",
         alt: "Solana landing page clone hero with the headline “Powerful for developers. Fast for everyone.”",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/solana-landing/screenshots/mega-dropdown.png",
+        src: "/projects/solana-landing/screenshots/mega-dropdown.webp",
         alt: "Open mega-dropdown in the navbar with colour-coded category columns",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/solana-landing/screenshots/live-data.png",
+        src: "/projects/solana-landing/screenshots/live-data.webp",
         alt: "“Made for mass adoption” live data section with Fast, Decentralized, Scalable and Energy Efficient stat cards",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/solana-landing/screenshots/case-studies.png",
+        src: "/projects/solana-landing/screenshots/case-studies.webp",
         alt: "Case studies section of the Solana landing page clone",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/solana-landing/screenshots/growth-tabs.png",
+        src: "/projects/solana-landing/screenshots/growth-tabs.webp",
         alt: "Growth section with category tabs switching the featured content",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
     ],
     video: {
       src: "/projects/solana-landing/videos/demo.mp4",
-      poster: "/projects/solana-landing/videos/poster.png",
+      poster: "/projects/solana-landing/videos/poster.webp",
       description:
         "Walkthrough of the Solana landing page clone: the navbar mega-dropdowns, the news slider, scrolling through the page sections and switching the growth category tabs.",
       width: 1280,

@@ -11,7 +11,7 @@ export const weatherwise: Project = {
   tagline:
     "Responsive React weather dashboard combining automatic browser geolocation, debounced global city search and 7-day forecasts.",
   description:
-    "Responsive React weather dashboard featuring automatic geolocation, debounced global city search, live atmospheric metrics and a 7-day forecast.",
+    "Responsive React weather dashboard with automatic geolocation, debounced global city search, live atmospheric metrics and a 7-day forecast.",
   role: "Built the entire dashboard — dual API integration, debounced city autocomplete, theme toggle and forecast components.",
   highlights: [
     "Geolocation → reverse geocoding → forecast pipeline on load",
@@ -85,37 +85,37 @@ export const weatherwise: Project = {
     ],
     gallery: [
       {
-        src: "/projects/weatherwise/screenshots/current-weather.png",
+        src: "/projects/weatherwise/screenshots/current-weather.webp",
         alt: "WeatherWise dashboard for London with current temperature, conditions, six weather metrics and location info",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/weatherwise/screenshots/city-search-suggestions.png",
+        src: "/projects/weatherwise/screenshots/city-search-suggestions.webp",
         alt: "City search with instant suggestions from the country-state-city dataset",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/weatherwise/screenshots/dark-mode.png",
+        src: "/projects/weatherwise/screenshots/dark-mode.webp",
         alt: "Dark mode version of the current weather and location panels",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/weatherwise/screenshots/forecast-dark.png",
+        src: "/projects/weatherwise/screenshots/forecast-dark.webp",
         alt: "Forecast grid of daily highs, lows and conditions in dark mode",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/weatherwise/screenshots/full-dashboard.png",
+        src: "/projects/weatherwise/screenshots/full-dashboard.webp",
         alt: "Full WeatherWise page in light mode, from the search bar to the forecast",
-        width: 2160,
-        height: 2448,
+        width: 1440,
+        height: 1632,
       },
       {
-        src: "/projects/weatherwise/screenshots/mobile-current.png",
+        src: "/projects/weatherwise/screenshots/mobile-current.webp",
         alt: "Mobile layout showing the stacked search bar, theme toggle and current weather for Tokyo",
         width: 1170,
         height: 2532,
@@ -123,7 +123,7 @@ export const weatherwise: Project = {
     ],
     video: {
       src: "/projects/weatherwise/videos/demo.mp4",
-      poster: "/projects/weatherwise/videos/poster.png",
+      poster: "/projects/weatherwise/videos/poster.webp",
       description:
         "Walkthrough of WeatherWise: searching for London, scrolling through the metrics and forecast, switching to dark mode, then searching for Tokyo and Karachi. Weather data is live from the Yahoo Weather API at the time of recording.",
       width: 1280,

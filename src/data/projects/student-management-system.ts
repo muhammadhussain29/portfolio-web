@@ -12,7 +12,7 @@ export const studentManagementSystem: Project = {
   tagline:
     "Server-rendered PHP and MySQL university portal for student profiles, AJAX course enrollment and per-course attendance tracking.",
   description:
-    "PHP and MySQL university student portal featuring session auth, AJAX course enrollment, profile photo uploads and per-course attendance tracking.",
+    "PHP and MySQL university student portal with session auth, AJAX course enrollment, profile photo uploads and per-course attendance tracking.",
   role: "Built the database-driven student portal, session flow, AJAX enrollment endpoints, profile handlers and Bootstrap UI.",
   highlights: [
     "Role-guarded PHP session authentication",

@@ -12,7 +12,7 @@ export const fitsync: Project = {
   tagline:
     "Five-page React and Tailwind CSS v4 fitness platform with a product catalogue, aspect-ratio-aware gallery, membership tiers and a slide-over cart drawer.",
   description:
-    "Multi-page React and Tailwind CSS v4 fitness brand and store UI featuring a 24-product catalogue, aspect-ratio-aware gallery and membership tiers.",
+    "Multi-page React and Tailwind CSS v4 fitness brand and store UI with a 24-product catalogue, aspect-ratio-aware gallery and membership tiers.",
   role: "Designed and developed the five-page SPA, 22 modular components, the Context product provider and the dynamic gallery.",
   highlights: [
     "Five routes with React Router v7 and a scroll-aware navbar",
@@ -96,37 +96,37 @@ export const fitsync: Project = {
     },
     gallery: [
       {
-        src: "/projects/fitsync/screenshots/home-hero.png",
+        src: "/projects/fitsync/screenshots/home-hero.webp",
         alt: "FitSync home page hero with the “Push Your Limits” headline, navigation and the floating cart button",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/fitsync/screenshots/about.png",
+        src: "/projects/fitsync/screenshots/about.webp",
         alt: "“About FitSync” section with Who We Are and What We Offer cards",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/fitsync/screenshots/product-catalogue.png",
+        src: "/projects/fitsync/screenshots/product-catalogue.webp",
         alt: "Product page catalogue cards for “Hot Picks Of The Month” and supplements, with prices",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/fitsync/screenshots/gallery-page.png",
+        src: "/projects/fitsync/screenshots/gallery-page.webp",
         alt: "Gallery page grid mixing wide and tall photos sized by their aspect ratio",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/fitsync/screenshots/blog-posts.png",
+        src: "/projects/fitsync/screenshots/blog-posts.webp",
         alt: "Blog page post cards with date badges, authors and Read More buttons",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/fitsync/screenshots/mobile-menu.png",
+        src: "/projects/fitsync/screenshots/mobile-menu.webp",
         alt: "Mobile view with the navigation menu open",
         width: 1170,
         height: 2532,
@@ -134,7 +134,7 @@ export const fitsync: Project = {
     ],
     video: {
       src: "/projects/fitsync/videos/demo.mp4",
-      poster: "/projects/fitsync/videos/poster.png",
+      poster: "/projects/fitsync/videos/poster.webp",
       description:
         "Walkthrough of FitSync: scrolling the home page sections, browsing the product catalogue, loading more gallery photos and opening membership FAQ answers.",
       width: 1280,

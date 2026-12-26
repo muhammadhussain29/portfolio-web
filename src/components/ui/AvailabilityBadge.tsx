@@ -19,7 +19,6 @@ export function AvailabilityBadge({ className }: { className?: string }) {
       )}
     >
       <span aria-hidden className="relative flex size-2">
-        <span className={cn("motion-pulse-ring absolute inset-0 rounded-full opacity-60", DOT[AVAILABILITY.status])} />
         <span className={cn("relative size-2 rounded-full", DOT[AVAILABILITY.status])} />
       </span>
       {AVAILABILITY.headline}

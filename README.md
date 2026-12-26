@@ -9,9 +9,9 @@ My personal portfolio: projects with full case studies, a technical blog, an int
 ## Features
 
 - **Projects.** 11 projects with filters and search. Each has a case study covering the problem, architecture, challenges and results, with screenshots and demo videos where they exist.
-- **Blog.** 26 Markdown articles with full-text search, category and tag filters, numbered pages and shareable URLs. Includes a table of contents, highlighted code and an RSS feed.
+- **Blog.** 26 Markdown articles with full-text search, category and tag filters, numbered pages and shareable URLs. Includes a table of contents, highlighted code. Feed readers can find the RSS feed at `/rss.xml`.
 - **RBAC playground.** Edit roles in a permission matrix and see a mock admin console react.
-- **Games.** Eight browser games: Night Run (racing), Ludo, Snake, Minesweeper, 2048, Memory Match, Reaction Test and Tic Tac Toe.
+- **Games.** Ten browser games: Night Run (racing), Ludo, Snake, Minesweeper, 2048, Memory Match, Reaction Test, Tic Tac Toe, Brick Breaker and Lights Out.
 - **Assistant.** A rule-based chat widget. Questions are matched in the browser and never leave it.
 - **Contact form.** Server-side validation, rate limits, optional Cloudflare Turnstile, and delivery over SMTP or Resend.
 - **Accessible and fast.** Keyboard support, reduced-motion support, light and dark themes, prerendered pages.
@@ -99,6 +99,8 @@ src/
 **Profile, experience and skills** are in `src/data/profile.ts`, `experience.ts` and `skills.ts`.
 
 **A new project:** add a file to `src/data/projects/`, register it in `index.ts`, and put its images in `public/projects/<slug>/`.
+
+Images are served exactly as they are stored, so save them as WebP, about 1440 px wide. `next/image` does not resize them on request: that needs sharp, which can stop the server on older processors.
 
 **A new article:** add `src/content/blog/<slug>.md`. The file name becomes the URL.
 

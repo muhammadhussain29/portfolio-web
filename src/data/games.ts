@@ -1,4 +1,4 @@
-export type GameSlug = "night-run" | "ludo" | "2048" | "snake" | "minesweeper" | "memory-match" | "reaction-test" | "tic-tac-toe";
+export type GameSlug = "night-run" | "ludo" | "2048" | "snake" | "minesweeper" | "memory-match" | "reaction-test" | "tic-tac-toe" | "brick-breaker" | "lights-out";
 
 export interface GameEntry {
   slug: GameSlug;
@@ -76,6 +76,22 @@ export const GAMES: GameEntry[] = [
     href: "/games/tic-tac-toe",
     kind: "Strategy",
     summary: "Play a friend on the same screen or take on the computer. On Hard it never loses.",
+    controls: "Click, tap or arrow keys",
+  },
+  {
+    slug: "brick-breaker",
+    name: "Brick Breaker",
+    href: "/games/brick-breaker",
+    kind: "Arcade classic",
+    summary: "Keep the ball up and clear the wall. Three lives, and every level is faster.",
+    controls: "Mouse, touch or arrow keys",
+  },
+  {
+    slug: "lights-out",
+    name: "Lights Out",
+    href: "/games/lights-out",
+    kind: "Logic puzzle",
+    summary: "Every press flips the lights around it too. Turn them all off in as few moves as you can.",
     controls: "Click, tap or arrow keys",
   },
 ];

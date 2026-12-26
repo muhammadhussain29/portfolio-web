@@ -104,7 +104,7 @@ export function ProjectExplorer({ projects, categories, technologies }: ProjectE
   return (
     <div>
       {/* Toolbar */}
-      <div className="rounded-3xl border border-border bg-surface/80 p-4 card-shadow backdrop-blur sm:p-5">
+      <div className="rounded-2xl border border-border bg-surface/80 p-4 card-shadow backdrop-blur sm:p-5">
         <div className="relative">
           <label htmlFor={searchId} className="sr-only">
             Search projects
@@ -192,7 +192,7 @@ export function ProjectExplorer({ projects, categories, technologies }: ProjectE
       </ul>
 
       {results.length === 0 ? (
-        <div className="flex flex-col items-center rounded-3xl border border-dashed border-border-strong px-6 py-16 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-strong px-6 py-16 text-center">
           <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-surface-muted text-muted">
             <SearchX aria-hidden className="size-6" />
           </span>

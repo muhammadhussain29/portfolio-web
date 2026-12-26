@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
-import { ProjectVisual } from "@/components/sections/projects/ProjectVisual";
+import { ProjectVisual } from "@/components/projects/ProjectVisual";
 import { StatusBadge } from "@/components/projects/StatusBadge";
 import type { ProjectSummary } from "@/types";
 import { cn } from "@/utils/cn";
@@ -29,14 +29,14 @@ export function ProjectCard({ project, headingLevel = "h3", className }: Project
   return (
     <article
       className={cn(
-        "group ring-gradient relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface card-shadow transition-[transform,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:-translate-y-1 hover:-translate-y-1.5",
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface card-shadow transition-[transform,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:-translate-y-1 hover:-translate-y-1.5",
         className,
       )}
     >
       <div className="p-2">
         <ProjectVisual
           kind={project.visual}
-          className="tilt-visual h-48 sm:h-52"
+          className="h-48 sm:h-52"
         />
       </div>
 
@@ -49,7 +49,7 @@ export function ProjectCard({ project, headingLevel = "h3", className }: Project
         <Heading className="mt-3 text-xl font-semibold tracking-tight text-foreground">
           <Link
             href={`/projects/${project.slug}`}
-            className="rounded-sm after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-accent"
+            className="rounded-sm after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-accent"
           >
             {project.name}
           </Link>

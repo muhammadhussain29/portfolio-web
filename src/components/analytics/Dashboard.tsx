@@ -61,7 +61,7 @@ const UNAVAILABLE = [
 ];
 
 const number = new Intl.NumberFormat("en-GB");
-const card = "rounded-3xl border border-border bg-surface p-5 card-shadow sm:p-6";
+const card = "rounded-2xl border border-border bg-surface p-5 card-shadow sm:p-6";
 const input = "h-10 rounded-xl border border-border bg-surface-muted/60 px-3 text-sm text-foreground";
 const quietButton =
   "inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-muted disabled:opacity-60";

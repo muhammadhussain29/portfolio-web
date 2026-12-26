@@ -1,4 +1,4 @@
-import { Bomb, CarFront, Dices, Grid2x2, Hash, SquareStack, Worm, Zap, type LucideIcon } from "lucide-react";
+import { Bomb, BrickWall, CarFront, Dices, Grid2x2, Hash, Lightbulb, SquareStack, Worm, Zap, type LucideIcon } from "lucide-react";
 import type { GameSlug } from "@/data/games";
 
 const ICONS: Record<GameSlug, LucideIcon> = {
@@ -10,6 +10,8 @@ const ICONS: Record<GameSlug, LucideIcon> = {
   "memory-match": SquareStack,
   "reaction-test": Zap,
   "tic-tac-toe": Hash,
+  "brick-breaker": BrickWall,
+  "lights-out": Lightbulb,
 };
 
 export function GameIcon({ slug, className }: { slug: GameSlug; className?: string }) {

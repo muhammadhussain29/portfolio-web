@@ -1,99 +1,45 @@
-import { Award, BrainCircuit, CalendarDays, GraduationCap } from "lucide-react";
 import { EDUCATION } from "@/data/profile";
 import { Container } from "@/components/ui/Container";
-import { Accent, SectionHeading } from "@/components/ui/SectionHeading";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Education() {
   return (
-    <section id="education" aria-labelledby="education-title" className="relative py-24 sm:py-32">
+    <section id="education" aria-labelledby="education-title" className="relative py-20 sm:py-28">
       <Container>
-        <SectionHeading
-          id="education-title"
-          eyebrow="05 — Education"
-          title={
-            <>
-              Grounded in <Accent>computer science.</Accent>
-            </>
-          }
-        />
+        <SectionHeading id="education-title" title="Education" />
 
-        <div data-reveal-group className="mt-14 grid gap-4 lg:grid-cols-[1.5fr_1fr] lg:gap-5">
-          {/* Degree */}
-          <SpotlightCard
-            data-reveal-item
-            className="ring-gradient relative overflow-hidden rounded-3xl border border-border bg-surface p-6 card-shadow sm:p-10"
-          >
-            <GraduationCap
-              aria-hidden
-              className="pointer-events-none absolute -top-6 -right-6 size-44 text-foreground/[0.035]"
-              strokeWidth={1}
-            />
-            <div className="relative">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-2/30 bg-accent-2/10 px-2.5 py-1 font-mono text-[0.7rem] text-accent-2">
-                  {EDUCATION.status}
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted">
-                  <CalendarDays aria-hidden className="size-3.5" />
-                  {EDUCATION.period}
-                </span>
-              </div>
+        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-20">
+          <div data-reveal>
+            <h3 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+              {EDUCATION.institution} ({EDUCATION.shortName})
+            </h3>
+            <p className="mt-2 text-muted-foreground">
+              {EDUCATION.degree}, {EDUCATION.campus}
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {EDUCATION.period} · {EDUCATION.status} · CGPA {EDUCATION.cgpa}
+            </p>
 
-              <h3 className="mt-6 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                {EDUCATION.institution}
-                <span className="text-muted"> ({EDUCATION.shortName})</span>
-              </h3>
-              <p className="mt-2 text-muted-foreground">
-                {EDUCATION.degree} · {EDUCATION.campus}
-              </p>
-
-              <div className="mt-8 flex items-end gap-6 border-t border-border pt-6">
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">CGPA</p>
-                  <p className="mt-1 text-5xl font-semibold tracking-tight text-foreground sm:text-6xl">
-                    {EDUCATION.cgpa}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 rounded-2xl border border-border bg-surface-muted/60 p-5">
-                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-muted">
-                  <BrainCircuit aria-hidden className="size-4 text-accent" />
-                  Final year project
-                </p>
-                <h4 className="mt-3 font-semibold tracking-tight text-foreground">
-                  {EDUCATION.finalYearProject.title}
-                </h4>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                  {EDUCATION.finalYearProject.description}
-                </p>
-              </div>
+            <div className="mt-8 border-l-2 border-accent/50 pl-5">
+              <p className="text-sm text-muted">Final year project</p>
+              <h4 className="mt-1 font-semibold tracking-tight text-foreground">{EDUCATION.finalYearProject.title}</h4>
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">{EDUCATION.finalYearProject.description}</p>
             </div>
-          </SpotlightCard>
+            <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+              I also built student and attendance management portals for NUML with PHP and MySQL.
+            </p>
+          </div>
 
-          {/* Certifications */}
-          <SpotlightCard
-            data-reveal-item
-            className="ring-gradient flex flex-col rounded-3xl border border-border bg-surface p-6 card-shadow sm:p-10"
-          >
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">Certifications</p>
-            <ul className="mt-6 space-y-3">
+          <div data-reveal>
+            <h3 className="font-semibold tracking-tight text-foreground">Certifications</h3>
+            <ul className="mt-4 divide-y divide-border border-y border-border">
               {EDUCATION.certifications.map((cert) => (
-                <li
-                  key={cert}
-                  className="flex items-start gap-3 rounded-2xl border border-border bg-surface-muted/60 p-4 transition-colors duration-300 hover:border-border-strong"
-                >
-                  <Award aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
-                  <span className="text-sm font-medium leading-relaxed text-foreground">{cert}</span>
+                <li key={cert} className="py-3.5 text-sm leading-relaxed text-muted-foreground">
+                  {cert}
                 </li>
               ))}
             </ul>
-            <p className="mt-auto pt-8 text-sm leading-relaxed text-muted">
-              Alongside the machine-learning final year project, I built NUML-branded student and
-              attendance management portals with PHP and MySQL.
-            </p>
-          </SpotlightCard>
+          </div>
         </div>
       </Container>
     </section>

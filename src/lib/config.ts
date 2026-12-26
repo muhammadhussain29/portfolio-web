@@ -5,7 +5,7 @@ export const SITE_CONFIG: SiteConfig = {
   shortName: "MH",
   title: "Muhammad Hussain — Software Developer",
   description:
-    "Muhammad Hussain is a software developer building enterprise web apps with Next.js, React and TypeScript: dashboards, RBAC, SSO, MFA and scalable frontends.",
+    "Muhammad Hussain is a software developer building enterprise web apps with Next.js, React and TypeScript: dashboards, user management, RBAC, SSO and MFA.",
   copyrightYear: 2026,
   locale: "en_US",
   keywords: [
@@ -25,8 +25,8 @@ export const SITE_CONFIG: SiteConfig = {
 };
 
 /**
- * Canonical site URL. No production domain exists yet, so it comes from the
- * environment with a local fallback (used for absolute Open Graph URLs).
+ * Canonical site URL from the environment, with a local fallback. Used for
+ * absolute Open Graph, sitemap and feed URLs.
  */
 function parseSiteUrl(value: string | undefined): string | undefined {
   if (!value?.trim()) return undefined;
@@ -62,5 +62,4 @@ export const FOOTER_LINKS: { label: string; href: string }[] = [
   { label: "Education", href: "/#education" },
   { label: "RBAC Playground", href: "/rbac-playground" },
   { label: "Games", href: "/games" },
-  { label: "RSS feed", href: "/rss.xml" },
 ];

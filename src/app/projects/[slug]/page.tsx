@@ -8,7 +8,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  ChevronRight,
   CircleDashed,
   ImageOff,
   Info,
@@ -16,20 +15,19 @@ import {
   Minus,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollAnimations } from "@/components/motion/ScrollAnimations";
 import { Container } from "@/components/ui/Container";
-import { Accent } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { ProjectVisual } from "@/components/sections/projects/ProjectVisual";
+import { ProjectVisual } from "@/components/projects/ProjectVisual";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { ProjectLinks } from "@/components/projects/ProjectLinks";
 import { StatusBadge } from "@/components/projects/StatusBadge";
 import { CaseStudySection, BulletList } from "@/components/projects/CaseStudySection";
 import { PROJECTS, getAdjacentProjects, getProject, getRelatedProjects, toSummary } from "@/data/projects";
-import { breadcrumbSchema, jsonLdGraph, pageMetadata } from "@/lib/seo";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/seo";
 import type { Project } from "@/types";
 import { delay } from "@/utils/style";
 
@@ -64,6 +62,7 @@ function getSections(project: Project): TocItem[] {
     { id: "solution", title: "Solution" },
     { id: "features", title: "Key features" },
     { id: "architecture", title: "Architecture" },
+    { id: "stack", title: "Technology stack" },
     { id: "implementation", title: "Implementation details" },
     { id: "contributions", title: "My contributions" },
     { id: "challenges", title: "Technical challenges" },
@@ -93,39 +92,19 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       <Navbar active="projects" />
       <main id="main" className="flex-1">
         {/* Header */}
-        <header className="relative isolate overflow-hidden pt-32 pb-12 sm:pt-40">
-          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <div className="bg-grid absolute inset-0" />
-            <div data-parallax="0.2" className="glow absolute -top-24 left-1/2 h-[34rem] w-[min(60rem,100%)] -translate-x-1/2 opacity-70" />
-          </div>
-
+        <header className="pt-28 pb-10 sm:pt-32">
           <Container>
-            <nav aria-label="Breadcrumb" className="motion-rise" style={delay(0)}>
-              <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
-                <li>
-                  <Link href="/" className="transition-colors hover:text-foreground">
-                    Home
-                  </Link>
-                </li>
-                <li aria-hidden>
-                  <ChevronRight className="size-3.5" />
-                </li>
-                <li>
-                  <Link href="/projects" className="transition-colors hover:text-foreground">
-                    Projects
-                  </Link>
-                </li>
-                <li aria-hidden>
-                  <ChevronRight className="size-3.5" />
-                </li>
-                <li aria-current="page" className="font-medium text-foreground">
-                  {project.name}
-                </li>
-              </ol>
-            </nav>
+            <Breadcrumbs
+              className="motion-rise"
+              items={[
+                { name: "Home", path: "/" },
+                { name: "Projects", path: "/projects" },
+                { name: project.name, path: `/projects/${project.slug}` },
+              ]}
+            />
 
             <div className="motion-rise mt-8 flex flex-wrap items-center gap-3" style={delay(60)}>
-              <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent">{project.category}</span>
+              <span className="text-sm font-medium text-accent">{project.category}</span>
               <span aria-hidden className="h-3.5 w-px bg-border-strong" />
               <StatusBadge status={project.status} />
               {project.statusNote ? <span className="text-xs text-muted">{project.statusNote}</span> : null}
@@ -133,13 +112,13 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
             <h1 className="mt-5 flex max-w-4xl flex-col gap-1">
               <span
-                className="motion-rise text-[2.6rem] leading-[1.03] font-semibold tracking-[-0.035em] text-foreground sm:text-6xl lg:text-7xl"
+                className="motion-rise text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-6xl"
                 style={delay(120)}
               >
                 {project.name}
               </span>
               <span
-                className="motion-rise font-display text-[1.9rem] leading-[1.1] text-accent italic sm:text-[2.6rem] lg:text-5xl"
+                className="motion-rise text-xl leading-snug font-medium text-accent sm:text-2xl"
                 style={delay(180)}
               >
                 {project.title}
@@ -169,7 +148,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         {/* Visual + meta */}
         <Container>
           <figure className="motion-rise" style={delay(360)}>
-            <div className="rounded-[1.75rem] border border-border bg-surface p-2.5 card-shadow">
+            <div className="rounded-2xl border border-border bg-surface p-2.5 card-shadow">
               <ProjectVisual kind={project.visual} className="h-72 sm:h-[26rem]" />
             </div>
             <figcaption className="mt-3 flex items-center gap-1.5 text-xs text-muted">
@@ -236,6 +215,25 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 <BulletList items={caseStudy.architecture} />
               </CaseStudySection>
 
+              <CaseStudySection id="stack" number={number("stack")} title="Technology stack">
+                <dl className="divide-y divide-border border-y border-border">
+                  {caseStudy.techGroups.map((group) => (
+                    <div key={group.label} className="grid gap-2 py-3.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+                      <dt className="text-sm font-medium text-foreground">{group.label}</dt>
+                      <dd>
+                        <ul className="flex flex-wrap gap-1.5">
+                          {group.items.map((item) => (
+                            <li key={item}>
+                              <Badge>{item}</Badge>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </CaseStudySection>
+
               <CaseStudySection id="implementation" number={number("implementation")} title="Implementation details">
                 <BulletList items={caseStudy.implementation} />
               </CaseStudySection>
@@ -254,7 +252,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                     <li
                       key={achievement}
                       data-reveal-item
-                      className="ring-gradient flex gap-4 rounded-2xl border border-border bg-surface p-5 leading-relaxed text-foreground"
+                      className="flex gap-4 rounded-2xl border border-border bg-surface p-5 leading-relaxed text-foreground"
                     >
                       <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
                       {achievement}
@@ -268,7 +266,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                   id="scope"
                   number={number("scope")}
                   title="Implementation status"
-                  description="An honest view of what the current build does — and what it doesn't yet."
+                  description="What the current build does, and what it doesn't do yet."
                 >
                   <div className="grid gap-4 md:grid-cols-2">
                     <ScopeList title="Implemented" items={caseStudy.scope.implemented} implemented />
@@ -345,11 +343,12 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             </article>
 
             {/* Sidebar */}
-            <aside className="lg:sticky lg:top-24 lg:self-start">
-              <div className="space-y-5">
-                <nav aria-label="On this page" className="hidden rounded-2xl border border-border bg-surface p-5 lg:block">
-                  <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted">On this page</p>
-                  <ol className="mt-4 space-y-1">
+            <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
+              {/* Short enough for most laptops; on lower windows it scrolls by itself instead of being cut off. */}
+              <div className="space-y-4">
+                <nav aria-label="On this page" className="hidden rounded-2xl border border-border bg-surface p-4 lg:block">
+                  <p className="px-2 text-sm font-semibold text-foreground">On this page</p>
+                  <ol className="mt-2">
                     {sections.map((section, i) => (
                       <li key={section.id}>
                         <a
@@ -366,32 +365,12 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                   </ol>
                 </nav>
 
-                <section aria-labelledby="stack-title" className="rounded-2xl border border-border bg-surface p-5">
-                  <h2 id="stack-title" className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted">
-                    Technology stack
-                  </h2>
-                  <div className="mt-4 space-y-4">
-                    {caseStudy.techGroups.map((group) => (
-                      <div key={group.label}>
-                        <h3 className="text-xs font-semibold text-foreground">{group.label}</h3>
-                        <ul className="mt-2 flex flex-wrap gap-1.5">
-                          {group.items.map((item) => (
-                            <li key={item}>
-                              <Badge>{item}</Badge>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                <section aria-labelledby="links-title" className="rounded-2xl border border-border bg-surface p-5">
-                  <h2 id="links-title" className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted">
+                <section aria-labelledby="links-title" className="rounded-2xl border border-border bg-surface p-4">
+                  <h2 id="links-title" className="text-sm font-semibold text-foreground">
                     Links
                   </h2>
                   {project.links.length > 0 ? (
-                    <ul className="mt-4 space-y-2">
+                    <ul className="mt-3 space-y-2">
                       {project.links.map((link) => (
                         <li key={link.href}>
                           <a
@@ -410,12 +389,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                         </li>
                       ))}
                     </ul>
-                  ) : null}
-                  {project.linkNote ? (
-                    <p className="mt-4 text-sm leading-relaxed text-muted">{project.linkNote}</p>
-                  ) : null}
+                  ) : (
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{project.linkNote ?? "No public links."}</p>
+                  )}
                   {source ? null : (
-                    <p className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted">
+                    <p className="mt-3 text-xs leading-relaxed text-muted">
                       Documentation: not publicly available.
                     </p>
                   )}
@@ -440,12 +418,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <Container>
             <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <div data-reveal>
-                <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-                  <span aria-hidden className="h-px w-6 bg-accent" />
-                  Keep exploring
-                </p>
-                <h2 id="related-title" className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                  Related <Accent>projects</Accent>
+                <h2 id="related-title" className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                  Related projects
                 </h2>
               </div>
               <ButtonLink href="/projects" variant="secondary" data-reveal>
@@ -465,15 +439,6 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       </main>
       <Footer />
       <ScrollAnimations />
-      <JsonLd
-        data={jsonLdGraph(
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Projects", path: "/projects" },
-            { name: project.name, path: `/projects/${project.slug}` },
-          ]),
-        )}
-      />
     </>
   );
 }
@@ -519,7 +484,7 @@ function AdjacentLink({ project, direction }: { project: Project; direction: "pr
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className={`group ring-gradient flex items-center gap-4 rounded-2xl border border-border bg-surface p-5 transition-[transform,border-color] duration-500 hover:-translate-y-0.5 ${
+      className={`group flex items-center gap-4 rounded-2xl border border-border bg-surface p-5 transition-[transform,border-color] duration-500 hover:-translate-y-0.5 ${
         isNext ? "sm:flex-row-reverse sm:text-right" : ""
       }`}
     >

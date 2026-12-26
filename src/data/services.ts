@@ -14,9 +14,9 @@ export const SERVICES: Service[] = [
     title: "Frontend development with React & Next.js",
     shortTitle: "Frontend development",
     icon: "frontend",
-    summary: "Fast, accessible interfaces built from typed, reusable components.",
+    summary: "Pages and app screens in React and TypeScript.",
     description:
-      "Production frontends in Next.js, React and TypeScript — from a single marketing page to a multi-role application. I structure code around reusable components, keep state predictable, and integrate your APIs cleanly.",
+      "Frontends in Next.js, React and TypeScript, from a single marketing page to an application with several user roles, connected to your API.",
     deliverables: [
       "Next.js (App Router) or React application in TypeScript",
       "Reusable component library styled with Tailwind CSS or Material UI",
@@ -37,7 +37,7 @@ export const SERVICES: Service[] = [
     icon: "fullstack",
     summary: "A Next.js frontend and a Node.js API designed together.",
     description:
-      "End-to-end web applications with a Next.js frontend and a Node.js / Express backend on MongoDB or PostgreSQL. Data models, REST APIs, authentication and the interface are planned as one system, so features ship without friction between layers.",
+      "Complete web applications with a Next.js frontend and a Node.js / Express backend on MongoDB or PostgreSQL. Data models, REST APIs, authentication and the interface are planned together, so the two sides fit.",
     deliverables: [
       "Express REST API with validation and consistent error handling",
       "Data modelling in MongoDB (Mongoose) or PostgreSQL (Prisma)",
@@ -58,7 +58,7 @@ export const SERVICES: Service[] = [
     icon: "dashboard",
     summary: "Data-heavy tools with tables, charts, roles and subscriptions.",
     description:
-      "Dashboards and management systems that people use every day: sortable data tables, charts, user management, admin workflows and subscription plans. Plan limits are enforced on the server and reflected clearly in the interface.",
+      "Dashboards and management systems with sortable data tables, charts, user management, admin workflows and subscription plans. Plan limits are enforced on the server and shown in the interface.",
     deliverables: [
       "Admin and user dashboards with role-aware navigation",
       "Data grids with TanStack Table, charts with Recharts",
@@ -79,7 +79,7 @@ export const SERVICES: Service[] = [
     icon: "security",
     summary: "Sign-in flows and permissions that are enforced, not just hidden.",
     description:
-      "JWT authentication with refresh tokens, role-based access control and protected routes — with permissions checked on the server and mirrored in the UI. In my current role I also work on SSO, MFA and Keycloak authentication workflows and permission-management modules.",
+      "JWT authentication with refresh tokens, role-based access control and protected routes, with permissions checked on the server and mirrored in the UI. In my current role I also work on SSO, MFA and Keycloak authentication workflows and permission-management modules.",
     deliverables: [
       "Sign-in, sign-up, password reset and email verification flows",
       "Access and refresh tokens with automatic, queued token refresh",
@@ -99,9 +99,9 @@ export const SERVICES: Service[] = [
     title: "API & third-party integrations",
     shortTitle: "API integration",
     icon: "api",
-    summary: "Payments, webhooks and external services wired in reliably.",
+    summary: "Payments, webhooks and other external services.",
     description:
-      "Connecting your application to the services it depends on: REST APIs, payment providers, webhooks and browser SDKs. Integrations are typed, failures are handled visibly, and secrets stay on the server.",
+      "Connecting your application to the services it depends on: REST APIs, payment providers, webhooks and browser SDKs. Failures show a clear message, and secrets stay on the server.",
     deliverables: [
       "REST API clients with typed requests and interceptors",
       "Stripe Checkout and verified webhook handling",
@@ -120,15 +120,15 @@ export const SERVICES: Service[] = [
     title: "Figma-to-code UI & responsive design",
     shortTitle: "UI implementation",
     icon: "design",
-    summary: "Designs translated faithfully into responsive, accessible code.",
+    summary: "Your Figma design as responsive, accessible code.",
     description:
-      "Turning Figma designs into pixel-accurate, responsive interfaces — or designing the flows in Figma first. Components are documented, keyboard accessible and animated with purpose using GSAP where motion helps the story.",
+      "Turning Figma designs into responsive interfaces, or designing the flows in Figma first. Components work with the keyboard, and I use GSAP where animation is part of the design.",
     deliverables: [
       "Responsive pages and components from Figma designs",
       "Wireframes and interactive prototypes in Figma",
       "Component documentation in Storybook",
       "Accessible markup, focus states and reduced-motion support",
-      "Purposeful motion with GSAP and ScrollTrigger",
+      "Animation with GSAP and ScrollTrigger",
     ],
     technologies: ["Figma", "Tailwind CSS", "Storybook", "GSAP", "Accessibility"],
     evidence: {
@@ -169,7 +169,7 @@ export const WORKFLOW: WorkflowStep[] = [
   {
     title: "Understand the goal",
     description:
-      "We talk through what you're building, who it's for and what success looks like. I ask about constraints early: existing code, design, deadlines.",
+      "We talk through what you're building, who it's for and what it has to do. I ask about constraints early: existing code, design, deadlines.",
   },
   {
     title: "Scope and plan",
@@ -194,7 +194,7 @@ export const WORKFLOW: WorkflowStep[] = [
   {
     title: "Hand over",
     description:
-      "Clean, typed code plus documentation on how to run, configure and extend the project, so your team can own it confidently.",
+      "Clean, typed code plus documentation on how to run, configure and extend the project, so your team can take over.",
   },
 ];
 
@@ -222,7 +222,7 @@ export const SERVICE_FAQS: ServiceFaq[] = [
   {
     question: "What kind of projects are a good fit?",
     answer:
-      "Web applications built with React and Next.js: dashboards, SaaS tools, admin panels, authentication and permission flows, and polished marketing or product pages implemented from a design.",
+      "Web applications built with React and Next.js: dashboards, SaaS tools, admin panels, authentication and permission flows, and marketing or product pages implemented from a design.",
   },
   {
     question: "Can you work inside an existing codebase?",

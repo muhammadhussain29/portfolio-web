@@ -10,9 +10,9 @@ export const weThinkElastic: Project = {
   status: "Complete",
   statusNote: "Static UI",
   tagline:
-    "Creative agency showcase featuring a frame-by-frame preloader, custom cursor tracking and GSAP ScrollTrigger horizontal pinning.",
+    "Agency showcase with a frame-by-frame preloader, custom cursor tracking and GSAP ScrollTrigger horizontal pinning.",
   description:
-    "Scroll-driven Next.js and GSAP agency showcase featuring a 9-frame preloader, custom cursor tracking, scrubbed video expansion and horizontal scroll pinning.",
+    "Scroll-driven Next.js and GSAP agency showcase with a 9-frame preloader, custom cursor tracking, scrubbed video expansion and horizontal scroll pinning.",
   role: "Built the entire animated showcase — fluid typography, preloader, scroll-aware navbar, custom cursor and ScrollTrigger sections.",
   highlights: [
     "9-frame animated preloader with a staggered hero entrance",
@@ -89,43 +89,43 @@ export const weThinkElastic: Project = {
     },
     gallery: [
       {
-        src: "/projects/we-think-elastic/screenshots/hero.png",
+        src: "/projects/we-think-elastic/screenshots/hero.webp",
         alt: "Hero with the oversized “Hello” headline and the “We are the team we think elastic” line",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/we-think-elastic/screenshots/brand-video.png",
+        src: "/projects/we-think-elastic/screenshots/brand-video.webp",
         alt: "Brand video that widens to full width as the page scrolls",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/we-think-elastic/screenshots/tagline.png",
+        src: "/projects/we-think-elastic/screenshots/tagline.webp",
         alt: "“We help marks to grow faster” tagline revealed line by line on scroll",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/we-think-elastic/screenshots/project-grid.png",
+        src: "/projects/we-think-elastic/screenshots/project-grid.webp",
         alt: "Staggered project grid with image tiles and their service labels",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/we-think-elastic/screenshots/expertise-pinned-scroll.png",
+        src: "/projects/we-think-elastic/screenshots/expertise-pinned-scroll.webp",
         alt: "Pinned “Expertise” section where the heading slides horizontally as you scroll",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/we-think-elastic/screenshots/contact-call-to-action.png",
+        src: "/projects/we-think-elastic/screenshots/contact-call-to-action.webp",
         alt: "Closing “Let's talk about it around a good coffee” call to action",
-        width: 2160,
-        height: 1350,
+        width: 1440,
+        height: 900,
       },
       {
-        src: "/projects/we-think-elastic/screenshots/mobile-tagline.png",
+        src: "/projects/we-think-elastic/screenshots/mobile-tagline.webp",
         alt: "Mobile layout of the scroll-revealed tagline",
         width: 1170,
         height: 2532,
@@ -133,7 +133,7 @@ export const weThinkElastic: Project = {
     ],
     video: {
       src: "/projects/we-think-elastic/videos/demo.mp4",
-      poster: "/projects/we-think-elastic/videos/poster.png",
+      poster: "/projects/we-think-elastic/videos/poster.webp",
       description:
         "Scroll-through of the GSAP agency showcase: the intro loader, the hero reveal, the widening brand video, the project grid with the custom cursor, the pinned horizontal “Expertise” scroll and the closing call to action.",
       width: 1280,

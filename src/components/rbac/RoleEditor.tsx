@@ -96,14 +96,16 @@ function RoleHeader({ role }: { role: Role }) {
   };
 
   return (
-    <div className="border-b border-border p-4 sm:p-5">
-      <p className="text-xs text-muted">{custom ? "Custom role" : role.locked ? "Predefined role, locked" : "Predefined role"}</p>
+    <div className="border-b border-border p-3 sm:p-4">
+      <p className="text-xs text-muted">
+        {custom ? "Custom role" : role.locked ? "Predefined role, locked" : "Predefined role"}. {role.summary}
+      </p>
       {panel === "rename" ? (
         <div className="mt-1.5">
           <RenameForm role={role} onClose={close} />
         </div>
       ) : (
-        <h3 ref={headingRef} tabIndex={-1} className="mt-0.5 text-xl font-semibold tracking-tight break-words text-foreground outline-none">
+        <h3 ref={headingRef} tabIndex={-1} className="mt-0.5 text-lg font-semibold tracking-tight break-words text-foreground outline-none">
           {role.name}
         </h3>
       )}
@@ -128,12 +130,12 @@ function RoleHeader({ role }: { role: Role }) {
           </select>
         </div>
       ) : (
-        <p className="mt-1.5 text-sm text-muted">
+        <p className="mt-0.5 text-sm text-muted">
           {chain.length ? `Inherits ${chain.map((item) => item.name).join(", then ")}.` : "Inherits nothing. Every permission here is its own."}
         </p>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap gap-1.5">
         <button
           type="button"
           disabled={full}
@@ -207,17 +209,17 @@ export function RoleEditor() {
   const unreachable = unreachableResources(roles, role.id);
 
   return (
-    <section aria-label="Role editor" className="flex min-w-0 flex-col rounded-3xl border border-border bg-surface card-shadow">
+    <section aria-label="Role editor" className="flex min-w-0 flex-col rounded-2xl border border-border bg-surface">
       <RoleHeader key={role.id} role={role} />
 
-      <div className="p-4 sm:p-5" onKeyDown={grid.onKeyDown}>
-        <div aria-hidden className="mb-2 hidden grid-cols-[minmax(0,1fr)_repeat(6,2.6rem)] gap-1 text-center text-[0.68rem] text-muted sm:grid">
+      <div className="p-3 sm:p-4" onKeyDown={grid.onKeyDown}>
+        <div aria-hidden className="mb-1 hidden grid-cols-[minmax(0,1fr)_repeat(6,2.5rem)] gap-1 text-center text-[0.68rem] text-muted sm:grid">
           <span />
           {ACTIONS.map((action) => (
             <span key={action}>{ACTION_LABELS[action]}</span>
           ))}
         </div>
-        <div className="grid gap-3 sm:gap-1.5">
+        <div className="grid gap-2 sm:gap-1">
           {RESOURCES.map((resource, row) => {
             const group = permissionsOf(resource);
             const editable = group.filter((permission) => isEditable(roles, role, permission));
@@ -227,17 +229,17 @@ export function RoleEditor() {
                 key={resource}
                 role="group"
                 aria-label={RESOURCE_LABELS[resource]}
-                className="grid grid-cols-6 items-center gap-1 sm:grid-cols-[minmax(0,1fr)_repeat(6,2.6rem)]"
+                className="grid grid-cols-6 items-center gap-1 sm:grid-cols-[minmax(0,1fr)_repeat(6,2.5rem)]"
               >
-                <div className="col-span-6 flex items-center justify-between gap-2 sm:col-span-1 sm:block sm:leading-tight">
+                <div className="col-span-6 flex items-center justify-between gap-2 sm:col-span-1">
                   <span className="text-sm font-medium text-foreground">{RESOURCE_LABELS[resource]}</span>
                   {editable.length ? (
                     <button
                       type="button"
                       onClick={() => dispatch({ type: "set-resource", id: role.id, resource, granted: !allOn })}
-                      className="min-h-6 pointer-coarse:-my-2 pointer-coarse:min-h-9 rounded text-xs text-muted underline-offset-2 hover:text-foreground hover:underline sm:block"
+                      className="min-h-6 pointer-coarse:-my-2 pointer-coarse:min-h-9 rounded text-xs text-muted underline-offset-2 hover:text-foreground hover:underline sm:mr-1.5"
                     >
-                      {allOn ? "Clear" : "Allow all"}
+                      {allOn ? "Clear" : "All"}
                       <span className="sr-only"> {RESOURCE_LABELS[resource]} permissions</span>
                     </button>
                   ) : null}
@@ -251,11 +253,11 @@ export function RoleEditor() {
                           roleId={role.id}
                           permission={permission}
                           onInspect={() => setInspected(permission)}
-                          className="h-10 w-full sm:h-9"
+                          className="h-10 w-full sm:h-8 sm:pointer-coarse:h-10"
                           {...grid.cellProps(permission, row, col)}
                         />
                       ) : (
-                        <span aria-hidden title="Doesn't apply" className="flex h-10 w-full items-center justify-center text-xs text-border-strong sm:h-9">
+                        <span aria-hidden title="Doesn't apply" className="flex h-10 w-full items-center justify-center text-xs text-border-strong sm:h-8 sm:pointer-coarse:h-10">
                           –
                         </span>
                       )}
@@ -270,7 +272,7 @@ export function RoleEditor() {
           })}
         </div>
 
-        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           <li className="flex items-center gap-1.5">
             <span aria-hidden className="size-3 rounded bg-accent-2" /> Granted here
           </li>
@@ -286,7 +288,7 @@ export function RoleEditor() {
         </ul>
       </div>
 
-      <div className="mt-auto min-h-28 rounded-b-3xl border-t border-border bg-surface-muted/50 p-4 sm:px-5">
+      <div className="mt-auto min-h-20 rounded-b-2xl border-t border-border bg-surface-muted/50 p-3 sm:px-4">
         <PermissionDetail roleId={role.id} permission={inspected} />
         {unreachable.length ? (
           <p className="mt-3 flex gap-2 text-xs leading-relaxed text-amber-800 dark:text-amber-300">

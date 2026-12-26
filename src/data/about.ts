@@ -1,9 +1,5 @@
 /** Short facts from the About section, shared with the portfolio assistant. */
-export const FOCUS_AREAS = [
-  "RBAC & permission management",
-  "SSO, MFA & Keycloak authentication",
-  "Enterprise dashboards & user management",
-] as const;
+export const FOCUS_AREAS = ["Roles and permissions (RBAC)", "SSO and MFA with Keycloak", "Dashboards and user management"] as const;
 
 export const ENJOYS =
-  "Working across the whole frontend lifecycle — from understanding requirements and designing interfaces to building reusable components, integrating APIs and delivering maintainable applications.";
+  "Taking a feature the whole way: agreeing what it should do, sketching it in Figma, building the components and connecting the API.";

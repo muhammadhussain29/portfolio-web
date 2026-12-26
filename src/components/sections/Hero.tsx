@@ -5,16 +5,8 @@ import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { SocialIcon } from "@/components/ui/BrandIcons";
 import { AccessMatrix, CodeWindow } from "@/components/sections/hero/CodeWindow";
-import { cn } from "@/utils/cn";
 import { cssVars, delay } from "@/utils/style";
 import { DepthStage } from "@/components/motion/DepthStage";
-
-/** Floating labels; `z` is their depth (px) in front of the code window on large screens. */
-const FLOATING_CHIPS = [
-  { label: "Next.js", className: "-top-4 right-8", delayMs: 0, z: 90 },
-  { label: "TypeScript", className: "bottom-12 -right-6", delayMs: 900, z: 130 },
-  { label: "SSO · MFA", className: "-top-4 left-10", delayMs: 1600, z: 60 },
-];
 
 export function Hero() {
   const socials = SOCIAL_LINKS.filter((link) => link.platform !== "email");
@@ -28,21 +20,16 @@ export function Hero() {
       {/* Background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="bg-grid absolute inset-0" />
-        <div data-parallax="0.25" className="glow absolute -top-24 left-1/2 h-[38rem] w-[min(68rem,100%)] -translate-x-1/2 opacity-80" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
       </div>
 
-      <Container className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+      <Container className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
         {/* Copy */}
         <div className="flex flex-col items-start">
           <p
-            className="motion-rise inline-flex items-center gap-2.5 rounded-full border border-border bg-surface/70 py-1.5 pr-3.5 pl-2 text-xs font-medium text-muted-foreground backdrop-blur"
+            className="motion-rise text-sm font-medium text-muted-foreground"
             style={delay(0)}
           >
-            <span className="relative flex size-2">
-              <span className="motion-pulse-ring absolute inset-0 rounded-full bg-accent-2" />
-              <span className="relative size-2 rounded-full bg-accent-2" />
-            </span>
             {PROFILE.currentTitle} at {PROFILE.currentCompany}
           </p>
 
@@ -65,22 +52,21 @@ export function Hero() {
             className="motion-rise mt-7 max-w-xl text-pretty text-lg leading-snug font-medium tracking-tight text-foreground sm:text-xl"
             style={delay(260)}
           >
-            I engineer secure, scalable frontends for enterprise products — from permission-aware
-            dashboards to SSO and MFA authentication flows.
+            I build dashboards, user management and login flows for enterprise web apps, mostly in
+            Next.js and TypeScript.
           </p>
 
           <p
             className="motion-rise mt-4 max-w-xl text-pretty text-[0.98rem] leading-relaxed text-muted"
             style={delay(340)}
           >
-            Frontend-focused full-stack developer working with Next.js, React and TypeScript. I turn
-            Figma designs and complex requirements into reusable component systems, clean
-            architecture and fast, accessible user experiences.
+            Most of my work is frontend: roles and permissions, SSO and MFA with Keycloak, and
+            Arabic/English interfaces. When a project needs it, I also write the Node.js API behind it.
           </p>
 
           <div className="motion-rise mt-9 flex flex-wrap items-center gap-3" style={delay(420)}>
             <ButtonLink href="#projects" size="lg">
-              Explore My Work
+              View projects
               <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover/button:translate-x-1" />
             </ButtonLink>
             <ButtonLink
@@ -90,7 +76,7 @@ export function Hero() {
               size="lg"
             >
               <ArrowDownToLine aria-hidden className="size-4 transition-transform duration-300 group-hover/button:translate-y-0.5" />
-              Download Resume
+              Download resume
             </ButtonLink>
           </div>
 
@@ -127,26 +113,11 @@ export function Hero() {
           <DepthStage>
             <div className="depth-layer relative">
               <CodeWindow />
-              {FLOATING_CHIPS.map((chip) => (
-                <span
-                  key={chip.label}
-                  aria-hidden
-                  className={cn("depth-layer absolute hidden md:block", chip.className)}
-                  style={cssVars({ "--z": `${chip.z}px` })}
-                >
-                  <span
-                    className="motion-float inline-flex rounded-full border border-border bg-surface-elevated/90 px-3 py-1.5 font-mono text-[0.7rem] text-muted-foreground card-shadow backdrop-blur-xl"
-                    style={delay(chip.delayMs)}
-                  >
-                    {chip.label}
-                  </span>
-                </span>
-              ))}
               <div
                 className="depth-layer absolute -bottom-36 -left-4 hidden sm:block lg:left-2"
                 style={cssVars({ "--z": "70px" })}
               >
-                <AccessMatrix className="motion-float" />
+                <AccessMatrix />
               </div>
             </div>
           </DepthStage>
@@ -156,7 +127,7 @@ export function Hero() {
       {/* Core stack strip */}
       <Container className="mt-24 sm:mt-28">
         <div className="motion-fade flex flex-col items-center gap-5 sm:flex-row sm:justify-between" style={delay(700)}>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">Core stack</p>
+          <p className="text-sm text-muted">What I use most</p>
           <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 sm:justify-end">
             {CORE_STACK.map((tech) => (
               <li

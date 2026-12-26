@@ -370,40 +370,34 @@ export function ContactForm({ fallbackEmail }: ContactFormProps) {
             </Field>
           </div>
 
-          <fieldset
-            className="mt-6"
-            aria-describedby={touched.inquiry && errors.inquiry ? `${formId}-inquiry-error` : undefined}
-          >
-            <legend className="text-sm font-medium text-foreground">What is this about?</legend>
-            <div
-              ref={(element) => {
-                fieldRefs.current.inquiry = element?.querySelector<HTMLInputElement>("input") ?? null;
-              }}
-              id={`${formId}-inquiry`}
-              className="mt-3 flex flex-wrap gap-2"
-            >
-              {INQUIRY_OPTIONS.map((option) => (
-                <label key={option.value} className="relative">
-                  <input
-                    type="radio"
-                    name="inquiry"
-                    value={option.value}
-                    checked={values.inquiry === option.value}
-                    onChange={(event) => {
-                      update("inquiry", event.target.value);
-                      setTouched((current) => ({ ...current, inquiry: true }));
-                      setErrors((current) => ({ ...current, inquiry: undefined }));
+          <div className="mt-6">
+            <Field id={`${formId}-inquiry`} label="What is it about?" error={touched.inquiry ? errors.inquiry : undefined}>
+              {(props) => (
+                <SelectShell>
+                  <select
+                    {...props}
+                    ref={(element) => {
+                      fieldRefs.current.inquiry = element;
                     }}
-                    className="peer sr-only"
-                  />
-                  <span className="inline-flex h-9 cursor-pointer items-center rounded-full border border-border bg-background px-3.5 text-sm font-medium text-muted-foreground transition-[background-color,color,border-color] duration-200 select-none peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-4 peer-focus-visible:ring-accent-soft hover:border-border-strong hover:text-foreground peer-checked:hover:text-background">
-                    {option.label}
-                  </span>
-                </label>
-              ))}
-            </div>
-            {touched.inquiry && errors.inquiry ? <ErrorText id={`${formId}-inquiry-error`}>{errors.inquiry}</ErrorText> : null}
-          </fieldset>
+                    name="inquiry"
+                    value={values.inquiry}
+                    onChange={(event) => update("inquiry", event.target.value)}
+                    onBlur={() => blur("inquiry")}
+                    className={cn(selectClass, !values.inquiry && "[&:not(:focus)]:text-muted")}
+                  >
+                    <option value="" disabled>
+                      Choose a topic
+                    </option>
+                    {INQUIRY_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </SelectShell>
+              )}
+            </Field>
+          </div>
 
           {/* Project details — only for project enquiries */}
           <div
@@ -584,7 +578,7 @@ export function ContactForm({ fallbackEmail }: ContactFormProps) {
               type="submit"
               disabled={!hydrated}
               aria-disabled={status === "submitting"}
-              className="group/button inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-[0.95rem] font-medium text-background shadow-[0_8px_24px_-12px_rgb(var(--shadow-color)/0.5)] transition-[background-color,color,transform] duration-300 hover:bg-accent hover:text-accent-foreground active:scale-[0.97] aria-disabled:cursor-progress aria-disabled:opacity-80 disabled:cursor-wait disabled:opacity-60"
+              className="group/button inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-[0.95rem] font-medium text-background transition-[background-color,color,transform] duration-300 hover:bg-accent hover:text-accent-foreground active:scale-[0.97] aria-disabled:cursor-progress aria-disabled:opacity-80 disabled:cursor-wait disabled:opacity-60"
             >
               {status === "submitting" ? (
                 <>
@@ -609,7 +603,7 @@ export function ContactForm({ fallbackEmail }: ContactFormProps) {
 }
 
 const inputClass =
-  "block h-12 w-full rounded-xl border border-border bg-background px-4 text-[0.95rem] text-foreground placeholder:text-muted transition-[border-color,box-shadow] duration-200 hover:border-border-strong focus:border-accent/60 focus:ring-4 focus:ring-accent-soft focus:outline-none aria-[invalid=true]:border-red-500/60 aria-[invalid=true]:focus:ring-red-500/15";
+  "block h-12 w-full rounded-xl border border-border-strong bg-background px-4 text-base text-foreground placeholder:text-muted transition-[border-color,box-shadow] duration-200 hover:border-border-strong focus:border-accent/60 sm:text-[0.95rem] focus:ring-4 focus:ring-accent-soft focus:outline-none aria-[invalid=true]:border-red-500/60 aria-[invalid=true]:focus:ring-red-500/15";
 
 const selectClass = cn(inputClass, "cursor-pointer appearance-none pr-10");
 

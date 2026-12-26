@@ -75,7 +75,7 @@ function ForbiddenView({ permission }: { permission: Permission }) {
   const holders = roles.filter((item) => roleCan(roles, item.id, permission)).map((item) => item.name);
 
   return (
-    <div className="flex flex-col items-center justify-center px-2 py-12 text-center">
+    <div className="flex flex-col items-center justify-center px-2 py-8 text-center">
       <span className="flex size-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-700 dark:text-rose-400">
         <ShieldAlert aria-hidden className="size-5" />
       </span>
@@ -94,7 +94,7 @@ function ForbiddenView({ permission }: { permission: Permission }) {
 function NoAccessView() {
   const { role } = useRbac();
   return (
-    <div className="flex flex-col items-center justify-center px-2 py-12 text-center">
+    <div className="flex flex-col items-center justify-center px-2 py-8 text-center">
       <span className="flex size-12 items-center justify-center rounded-2xl bg-surface-muted text-muted-foreground">
         <Lock aria-hidden className="size-5" />
       </span>
@@ -115,7 +115,7 @@ function StatusBar() {
   return (
     <div
       className={cn(
-        "flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 border-t px-4 py-3 text-xs transition-colors duration-300",
+        "flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-t px-3 py-2 sm:px-4 text-xs transition-colors duration-300",
         !lastResponse && "border-border text-muted",
         lastResponse && (!denied || fixed) && "border-border bg-accent-2/5 text-muted-foreground",
         denied && !fixed && "border-rose-500/25 bg-rose-500/[0.06] text-muted-foreground",
@@ -167,8 +167,8 @@ export function MockConsole() {
   const View = view ? VIEWS[view] : null;
 
   return (
-    <section aria-labelledby="rbac-console-title" className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface card-shadow">
-      <div className="flex flex-col gap-3 border-b border-border p-4">
+    <section aria-labelledby="rbac-console-title" className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface">
+      <div className="flex flex-col gap-2 border-b border-border p-3 sm:px-4">
         <div className="flex items-center justify-between gap-3">
           <h3 id="rbac-console-title" className="min-w-0 text-sm text-muted">
             Mock console, signed in as <span className="font-semibold text-foreground">{role.name}</span>
@@ -188,15 +188,15 @@ export function MockConsole() {
         <ModeSwitcher />
       </div>
 
-      <div className="grid flex-1 grid-cols-1 md:grid-cols-[10.5rem_minmax(0,1fr)]">
-        <nav aria-label="Console navigation" className="border-b border-border bg-surface-muted/50 p-2.5 md:border-r md:border-b-0">
+      <div className="grid flex-1 grid-cols-1 md:grid-cols-[9.5rem_minmax(0,1fr)]">
+        <nav aria-label="Console navigation" className="border-b border-border bg-surface-muted/50 p-2 md:border-r md:border-b-0">
           <ul className="flex flex-wrap gap-1 md:flex-col">
             {RESOURCES.map((resource) => (
               <NavItem key={resource} resource={resource} current={resource === view} onSelect={setSelected} />
             ))}
           </ul>
         </nav>
-        <div className="min-h-[24rem] min-w-0 p-4 sm:p-5">
+        <div className="min-h-[19rem] min-w-0 p-3 sm:p-4">
           {!view || !View ? (
             <NoAccessView />
           ) : can(readPermission(view)) ? (

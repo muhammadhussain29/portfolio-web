@@ -102,7 +102,7 @@ export function RoleList() {
           <h3 className="text-base font-semibold text-foreground" id="rbac-roles-title">
             Roles
           </h3>
-          <p className="mt-0.5 text-sm text-muted">Pick one to sign in as it. The editor and console below follow.</p>
+          <p className="text-sm text-muted">Pick one to sign in as it.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => dispatch({ type: "reset-all" })} className={smallButton}>
@@ -136,7 +136,7 @@ export function RoleList() {
         <p className="mt-2 text-xs text-muted">You have {MAX_CUSTOM_ROLES} custom roles, the most this demo keeps. Delete one to add another.</p>
       ) : null}
 
-      <div role="radiogroup" aria-labelledby="rbac-roles-title" className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+      <div role="radiogroup" aria-labelledby="rbac-roles-title" className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]">
         {roles.map((role) => {
           const checked = role.id === active.id;
           const count = effectivePermissions(roles, role.id).size;
@@ -144,7 +144,7 @@ export function RoleList() {
             <label
               key={role.id}
               className={cn(
-                "relative flex cursor-pointer flex-col rounded-2xl border p-3 transition-[border-color,background-color] duration-200 sm:p-3.5",
+                "relative flex min-h-11 cursor-pointer flex-col justify-center rounded-xl border px-3 py-1.5 transition-colors duration-200",
                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                 checked ? "border-accent bg-accent-soft" : "border-border bg-surface hover:border-border-strong",
               )}
@@ -160,24 +160,11 @@ export function RoleList() {
               <span className="flex items-center gap-1.5">
                 <span className="min-w-0 truncate text-sm font-semibold text-foreground">{role.name}</span>
                 {role.locked ? <Lock aria-hidden className="size-3 shrink-0 text-muted" /> : null}
-                {role.kind === "custom" ? (
-                  <span className="ml-auto shrink-0 rounded-full border border-accent/25 px-1.5 text-[0.65rem] text-accent">custom</span>
-                ) : isModified(role) ? (
-                  <span className="ml-auto shrink-0 rounded-full border border-border-strong px-1.5 text-[0.65rem] text-muted">edited</span>
-                ) : null}
               </span>
-              <span className="mt-1 hidden text-xs leading-relaxed text-muted sm:block">{role.summary}</span>
-              <span className="mt-auto pt-2.5">
-                <span aria-hidden className="block h-1 overflow-hidden rounded-full bg-surface-muted">
-                  <span
-                    className="block h-full origin-left rounded-full bg-accent-2 transition-transform duration-300"
-                    style={{ transform: `scaleX(${count / PERMISSIONS.length})` }}
-                  />
-                </span>
-                <span className="mt-1.5 block text-xs text-muted-foreground tabular-nums">
-                  {count} of {PERMISSIONS.length}
-                  <span className="sr-only"> permissions{role.locked ? ", locked role" : ""}</span>
-                </span>
+              <span className="text-xs text-muted tabular-nums">
+                {count} of {PERMISSIONS.length}
+                {role.kind === "custom" ? ", custom" : isModified(role) ? ", edited" : null}
+                <span className="sr-only"> permissions{role.locked ? ", locked role" : ""}</span>
               </span>
             </label>
           );

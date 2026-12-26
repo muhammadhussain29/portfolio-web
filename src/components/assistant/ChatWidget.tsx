@@ -155,7 +155,7 @@ export function ChatWidget() {
           "chat-panel fixed z-[70] flex-col overflow-hidden bg-surface text-foreground outline-none",
           visibility === "closed" ? "hidden" : "flex",
           "inset-0 h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
-          "sm:inset-auto sm:right-[5.75rem] sm:bottom-6 sm:h-[min(38rem,calc(100dvh-7rem))] sm:w-[25rem] sm:rounded-3xl sm:border sm:border-border sm:p-0 sm:shadow-[0_24px_64px_-16px_rgb(var(--shadow-color)/0.45)]",
+          "sm:inset-auto sm:right-[5.75rem] sm:bottom-6 sm:h-[min(38rem,calc(100dvh-7rem))] sm:w-[25rem] sm:rounded-2xl sm:border sm:border-border sm:p-0 sm:shadow-[0_24px_64px_-16px_rgb(var(--shadow-color)/0.45)]",
         )}
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">

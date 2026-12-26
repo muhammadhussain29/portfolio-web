@@ -1,4 +1,4 @@
-import { Game2048 } from "@/components/game-2048/Game2048";
+import { Game2048 } from "@/components/games/2048/Game2048";
 import { GameLayout } from "@/components/games/GameLayout";
 import { pageMetadata } from "@/lib/seo";
 

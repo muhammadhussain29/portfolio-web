@@ -12,7 +12,7 @@ export const attendanceManagementSystem: Project = {
   tagline:
     "PHP, MySQL, Tailwind CSS and GSAP attendance portal with public student lookup, percentage calculations and teacher mark/edit/view workflows.",
   description:
-    "PHP, MySQL, Tailwind CSS and GSAP attendance portal featuring public student percentage lookup and a complete teacher mark/edit/view workflow.",
+    "PHP, MySQL, Tailwind CSS and GSAP attendance portal with public student percentage lookup and a teacher mark/edit/view workflow.",
   role: "Built the animated landing and login pages, the public attendance views and the complete teacher attendance workflow.",
   highlights: [
     "Public attendance lookup with automatic percentage calculation",

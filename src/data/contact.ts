@@ -1,5 +1,3 @@
-import type { ServiceSlug } from "@/types";
-
 /**
  * Client-safe contact configuration shared by the form (instant feedback) and
  * the API route (authoritative Zod validation). Never put secrets here.
@@ -26,21 +24,15 @@ export interface InquiryOption {
   project: boolean;
 }
 
-const SERVICE_INQUIRIES: { value: ServiceSlug; label: string }[] = [
-  { value: "frontend-development", label: "Frontend development" },
-  { value: "full-stack-development", label: "Full-stack application" },
-  { value: "saas-dashboards", label: "SaaS or dashboard" },
-  { value: "authentication-access-control", label: "Authentication & RBAC" },
-  { value: "api-integration", label: "API integration" },
-  { value: "ui-implementation", label: "UI implementation" },
-  { value: "localization-rtl", label: "Localization & RTL" },
-];
-
 export const INQUIRY_OPTIONS: InquiryOption[] = [
-  ...SERVICE_INQUIRIES.map((option) => ({ ...option, project: true })),
-  { value: "job-opportunity", label: "Job opportunity", project: false },
+  { value: "freelance-project", label: "Freelance project", project: true },
+  { value: "website-development", label: "Website development", project: true },
+  { value: "frontend-development", label: "Frontend development", project: true },
+  { value: "full-stack-development", label: "Full-stack development", project: true },
+  { value: "ui-ux-design", label: "UI/UX or design", project: true },
   { value: "collaboration", label: "Collaboration", project: false },
-  { value: "other", label: "Something else", project: false },
+  { value: "job-opportunity", label: "Job opportunity", project: false },
+  { value: "other", label: "Other", project: false },
 ];
 
 /** Visitor-provided ranges — not a price list. Edit freely. */

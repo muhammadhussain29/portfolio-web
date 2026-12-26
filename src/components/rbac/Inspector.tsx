@@ -14,7 +14,7 @@ export function PolicyCode() {
   );
 
   return (
-    <section aria-labelledby="rbac-policy-title" className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-code">
+    <section aria-labelledby="rbac-policy-title" className="flex min-w-0 flex-col bg-code">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
         <h3 id="rbac-policy-title" className="font-mono text-xs text-zinc-300">
           policy/{role.id}.json
@@ -55,16 +55,16 @@ export function DecisionLog() {
   const { decisions } = useRbac();
 
   return (
-    <section aria-labelledby="rbac-log-title" className="flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-4">
-      <h3 id="rbac-log-title" className="text-sm font-semibold text-foreground">
+    <section aria-labelledby="rbac-log-title" className="flex min-w-0 flex-col p-4">
+      <h3 id="rbac-log-title" className="sr-only">
         Access decisions
       </h3>
       {decisions.length === 0 ? (
-        <p className="mt-2 text-sm leading-relaxed text-muted">
+        <p className="text-sm leading-relaxed text-muted">
           Nothing checked yet. Use the console: every click is checked against the policy and recorded here.
         </p>
       ) : (
-        <ol className="relative mt-2 max-h-64 space-y-1 overflow-y-auto pr-1" tabIndex={0} aria-label="Decision history">
+        <ol className="relative max-h-72 space-y-1 overflow-y-auto pr-1" tabIndex={0} aria-label="Decision history">
           {decisions.map((decision) => (
             <li key={decision.id} className="flex items-center gap-2 py-1 text-xs">
               <span

@@ -7,7 +7,6 @@ import { useEffect } from "react";
  *
  * - `[data-reveal]`              fades/slides a single element in
  * - `[data-reveal-group]`        staggers its `[data-reveal-item]` children
- * - `[data-parallax="0.2"]`      subtle scrubbed parallax (value = strength)
  * - `[data-draw]`                scales a line from 0 → 1 while scrolling its section
  *
  * Reveals animate opacity only (never visibility), so content that has not
@@ -77,20 +76,6 @@ export function ScrollAnimations() {
                 stagger: 0.09,
                 overwrite: true,
               }),
-          });
-        });
-
-        gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
-          const strength = Number(el.dataset.parallax) || 0.15;
-          gsap.to(el, {
-            yPercent: strength * -100,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el.closest("section") ?? el,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
           });
         });
 

@@ -2,7 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { OtherGameLink } from "@/components/games/OtherGameLink";
-import { NightRun } from "@/components/night-run/NightRun";
+import { NightRun } from "@/components/games/night-run/NightRun";
 import { Container } from "@/components/ui/Container";
 import { pageMetadata } from "@/lib/seo";
 
